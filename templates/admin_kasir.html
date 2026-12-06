@@ -69,7 +69,7 @@
                   </span>
                 </div>
                 <p id="navbar-store-subtitle" class="mt-0.5 text-[11px] font-semibold text-slate-500">
-                  MEJAPASS Kedai • <span id="dash-admin-name" class="font-bold text-slate-800">{{ (staff.email if staff and staff.email) or admin_name or "aditiyaravi@gmail.com" }}</span>
+                  MEJAPASS Kedai &bull; <span id="dash-admin-name" class="font-bold text-slate-800">{{ (staff.email if staff and staff.email) or admin_name or "aditiyaravi@gmail.com" }}</span>
                 </p>
               </div>
             </a>
@@ -440,20 +440,6 @@
         </div>
       </div>
 
-      <div class="pt-1 flex flex-wrap items-center gap-2.5">
-              <button type="submit" class="rounded-xl bg-brand-red px-5 py-2.5 text-xs font-extrabold text-white shadow-xs transition cursor-pointer">
-                Simpan &amp; Terapkan ke Layar Depan
-              </button>
-              <a
-                href="{{ url_for('pages.parkiran_display_page') }}"
-                target="_blank"
-                rel="noopener"
-                class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 px-4 py-2.5 text-xs font-extrabold text-slate-800 transition"
-              >
-                Buka Layar Full Screen (/parkiran) ↗
-              </a>
-            </div>
-
       <!-- TAB D: PANTAUAN MEJA 01–30 -->
       <div id="panel-tables" class="ws-panel hidden fade-in p-4 sm:p-6 space-y-5">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 pb-4">
@@ -556,6 +542,14 @@
               <button type="submit" class="rounded-xl bg-brand-red px-5 py-2.5 text-xs font-extrabold text-white shadow-xs transition cursor-pointer">
                 Simpan &amp; Terapkan ke Layar Depan
               </button>
+              <a
+                href="{{ url_for('pages.parkiran_display_page') }}"
+                target="_blank"
+                rel="noopener"
+                class="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 px-4 py-2.5 text-xs font-extrabold text-slate-800 transition"
+              >
+                Buka Layar Full Screen (/parkiran) &#8599;
+              </a>
             </div>
           </form>
 
@@ -606,7 +600,7 @@
     <div class="mx-auto w-full max-w-[1440px] flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-bold">
       <div class="flex items-center gap-2">
         <span class="text-base font-black tracking-wide">MEJA<span class="text-[#ff6b6b]">PASS</span></span>
-        <span class="text-rose-200/80">• Dashboard Admin Kasir</span>
+        <span class="text-rose-200/80">&bull; Dashboard Admin Kasir</span>
       </div>
       <span class="text-rose-100/90">Cloud Turso Terhubung</span>
     </div>
@@ -620,7 +614,7 @@
           <span class="text-xl font-black text-slate-950">MEJA<span class="text-brand-red">PASS</span></span>
           <p id="rm-store-label" class="text-[11px] font-bold text-slate-500">MEJAPASS Kedai Utama</p>
         </div>
-        <button type="button" id="btn-close-receipt-modal" class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-extrabold text-slate-600 hover:bg-slate-200 cursor-pointer">✕</button>
+        <button type="button" id="btn-close-receipt-modal" class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-extrabold text-slate-600 hover:bg-slate-200 cursor-pointer">&#10005;</button>
       </div>
       <div id="rm-body" class="space-y-3 text-xs"></div>
       <div class="pt-2 border-t border-dashed border-slate-300 flex gap-2.5">
@@ -635,7 +629,7 @@
     <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
         <h3 class="text-base font-extrabold text-slate-900">+ Order Manual Kasir</h3>
-        <button type="button" id="btn-close-manual-modal" class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-extrabold text-slate-600 cursor-pointer">✕</button>
+        <button type="button" id="btn-close-manual-modal" class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-extrabold text-slate-600 cursor-pointer">&#10005;</button>
       </div>
       <form id="manual-order-form" class="space-y-3">
         <div class="grid grid-cols-2 gap-3">
@@ -685,7 +679,7 @@
     <div class="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl border border-slate-200 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-200 pb-3">
         <h3 id="tam-title" class="text-base font-extrabold text-slate-900">Status Meja</h3>
-        <button type="button" id="btn-close-tam" class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-extrabold text-slate-600 cursor-pointer">✕</button>
+        <button type="button" id="btn-close-tam" class="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-extrabold text-slate-600 cursor-pointer">&#10005;</button>
       </div>
       <p id="tam-desc" class="text-xs text-slate-600 leading-relaxed"></p>
       <div class="grid grid-cols-1 gap-2">
@@ -718,153 +712,4 @@
 
 {% block scripts %}
 <script src="{{ url_for('static', filename='js/admin_kasir.js') }}"></script>
-<script>
-  function ensureEditMenuModal() {
-    if (document.getElementById("edit-menu-modal")) return;
-
-    const modal = document.createElement("div");
-    modal.id = "edit-menu-modal";
-    modal.className = "hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4";
-    modal.innerHTML = `
-      <div class="bg-white rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl border border-slate-200">
-        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-          <div>
-            <span class="text-[10px] font-extrabold uppercase tracking-wider text-maroon">Katalog Menu</span>
-            <h3 id="edit-menu-modal-title" class="text-base font-black text-slate-900">Edit Menu</h3>
-          </div>
-          <button id="btn-close-edit-menu-modal" type="button"
-            class="rounded-xl bg-slate-100 hover:bg-slate-200 px-3 py-1.5 text-xs font-black text-slate-700 cursor-pointer">
-            Tutup &times;
-          </button>
-        </div>
-
-        <form id="edit-menu-form" class="space-y-3 text-xs">
-          <input id="edit-menu-id" type="hidden" />
-
-          <div>
-            <label class="block font-extrabold text-slate-600 mb-1">Nama Menu *</label>
-            <input id="edit-menu-name" type="text" required
-              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 font-semibold text-slate-900 focus:bg-white focus:border-[#7a0a0a] focus:outline-none" />
-          </div>
-
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block font-extrabold text-slate-600 mb-1">Kategori *</label>
-              <select id="edit-menu-cat"
-                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 font-bold text-slate-800 focus:bg-white focus:border-[#7a0a0a] focus:outline-none">
-                <option value="Makanan">Makanan</option>
-                <option value="Minuman">Minuman</option>
-                <option value="Cemilan">Cemilan</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-extrabold text-slate-600 mb-1">Harga (Rp) *</label>
-              <input id="edit-menu-price" type="number" min="0" step="500" required
-                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 font-semibold text-slate-900 focus:bg-white focus:border-[#7a0a0a] focus:outline-none" />
-            </div>
-          </div>
-
-          <div>
-            <label class="block font-extrabold text-slate-600 mb-1">Link Foto (Google Drive / Cloudinary / Lokal)</label>
-            <input id="edit-menu-image" type="text" placeholder="https://..."
-              class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 font-medium text-slate-900 focus:bg-white focus:border-[#7a0a0a] focus:outline-none" />
-          </div>
-
-          <label class="flex items-center gap-2 pt-1 font-bold text-slate-700 cursor-pointer">
-            <input id="edit-menu-available" type="checkbox" class="rounded border-slate-300" />
-            <span>Menu tersedia (aktif di katalog)</span>
-          </label>
-
-          <div class="flex gap-2.5 pt-2">
-            <button id="btn-cancel-edit-menu" type="button"
-              class="flex-1 rounded-xl bg-slate-100 hover:bg-slate-200 py-2.5 font-extrabold text-slate-700 cursor-pointer">
-              Batal
-            </button>
-            <button type="submit"
-              class="flex-1 rounded-xl bg-[#7a0a0a] hover:bg-[#a30d0d] py-2.5 font-extrabold text-white cursor-pointer">
-              Simpan Perubahan
-            </button>
-          </div>
-        </form>
-      </div>
-    `;
-    document.body.appendChild(modal);
-
-    const closeModal = () => modal.classList.add("hidden");
-    document.getElementById("btn-close-edit-menu-modal")?.addEventListener("click", closeModal);
-    document.getElementById("btn-cancel-edit-menu")?.addEventListener("click", closeModal);
-    modal.addEventListener("click", (e) => {
-      if (e.target === modal) closeModal();
-    });
-
-    document.getElementById("edit-menu-form")?.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const menuId = Number(document.getElementById("edit-menu-id")?.value || 0);
-      const name = (document.getElementById("edit-menu-name")?.value || "").trim();
-      const category = document.getElementById("edit-menu-cat")?.value || "Makanan";
-      const price = Math.max(0, Number(document.getElementById("edit-menu-price")?.value || 0));
-      const image_url = (document.getElementById("edit-menu-image")?.value || "").trim();
-      const is_available = Boolean(document.getElementById("edit-menu-available")?.checked);
-
-      if (!menuId || !name) {
-        if (typeof showToast === "function") showToast("Nama menu wajib diisi.", "error");
-        return;
-      }
-
-      try {
-        await apiRequest(`/api/menus/${menuId}`, {
-          method: "PATCH",
-          body: JSON.stringify({ name, category, price, image_url, is_available }),
-        });
-        closeModal();
-        if (typeof showToast === "function") showToast(`Menu "${name}" berhasil diperbarui.`, "success");
-        if (typeof loadAllDashboardData === "function") await loadAllDashboardData();
-      } catch (err) {
-        if (typeof showToast === "function") showToast(err.message, "error");
-      }
-    });
-  }
-
-  function openEditMenuModal(menuId) {
-    ensureEditMenuModal();
-    const list = window.state?.menus || (typeof state !== "undefined" ? state.menus : []) || [];
-    const menu = list.find((m) => Number(m.id) === Number(menuId));
-    if (!menu) {
-      if (typeof showToast === "function") showToast("Data menu tidak ditemukan.", "error");
-      return;
-    }
-
-    document.getElementById("edit-menu-modal-title").textContent = `Edit Menu #${menu.id}`;
-    document.getElementById("edit-menu-id").value = String(menu.id);
-    document.getElementById("edit-menu-name").value = menu.name || "";
-    document.getElementById("edit-menu-cat").value = menu.category || "Makanan";
-    document.getElementById("edit-menu-price").value = String(Number(menu.price || 0));
-    document.getElementById("edit-menu-image").value = menu.image_url || "";
-    document.getElementById("edit-menu-available").checked = Number(menu.is_available) === 1;
-
-    document.getElementById("edit-menu-modal")?.classList.remove("hidden");
-  }
-  window.openEditMenuModal = openEditMenuModal;
-
-  async function deleteMenuItem(menuId) {
-    const list = window.state?.menus || (typeof state !== "undefined" ? state.menus : []) || [];
-    const menu = list.find((m) => Number(m.id) === Number(menuId));
-    const label = menu ? `"${menu.name}" (#${menu.id})` : `menu #${menuId}`;
-    const confirmed = window.confirm(`Yakin ingin menghapus ${label} dari katalog?`);
-    if (!confirmed) return;
-
-    try {
-      await apiRequest(`/api/menus/${Number(menuId)}`, {
-        method: "DELETE",
-      });
-      if (typeof showToast === "function") showToast(`${label} berhasil dihapus.`, "success");
-      if (typeof loadAllDashboardData === "function") await loadAllDashboardData();
-    } catch (err) {
-      if (typeof showToast === "function") showToast(err.message, "error");
-    }
-  }
-  window.deleteMenuItem = deleteMenuItem;
-</script>
 {% endblock %}
-
-

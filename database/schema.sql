@@ -9,10 +9,10 @@ CREATE TABLE IF NOT EXISTS settings (
 CREATE TABLE IF NOT EXISTS admins (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     email TEXT NOT NULL UNIQUE,
-    display_name TEXT NOT NULL,
+    display_name TEXT,
     password_hash TEXT NOT NULL,
-    role TEXT NOT NULL CHECK (role IN ('kasir', 'lapangan')),
-    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+    role TEXT NOT NULL DEFAULT 'kasir' CHECK (role IN ('kasir', 'lapangan', 'dapur', 'kepala_admin', 'owner')),
+    created_at TEXT DEFAULT (datetime('now'))
 );
 
 CREATE TABLE IF NOT EXISTS tables (
@@ -26,11 +26,22 @@ CREATE TABLE IF NOT EXISTS tables (
 CREATE TABLE IF NOT EXISTS menu_items (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
-    category TEXT NOT NULL CHECK (category IN ('Makanan', 'Minuman', 'Snack')),
+    category TEXT NOT NULL CHECK (category IN ('Makanan', 'Minuman', 'Cemilan', 'Snack')),
     price INTEGER NOT NULL CHECK (price >= 0),
     is_available INTEGER NOT NULL DEFAULT 1,
     image_url TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS menu_images (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    menu_id INTEGER NOT NULL,
+    image_url TEXT NOT NULL DEFAULT '',
+    provider TEXT NOT NULL DEFAULT 'gdrive',
+    is_primary INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (menu_id) REFERENCES menu_items(id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS orders (
@@ -73,23 +84,6 @@ CREATE TABLE IF NOT EXISTS waitlist (
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
-CREATE TABLE IF NOT EXISTS admins (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    email TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL,
-    role TEXT NOT NULL CHECK (role IN ('kasir', 'lapangan', 'dapur')),
-    created_at TEXT DEFAULT (datetime('now'))
-);
-
-CREATE TABLE IF NOT EXISTS admins_new (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    email TEXT NOT NULL UNIQUE,
-    display_name TEXT,
-    password_hash TEXT NOT NULL,
-    role TEXT NOT NULL DEFAULT 'kasir' CHECK (role IN ('kasir', 'lapangan', 'dapur', 'kepala_admin', 'owner')),
-    created_at TEXT DEFAULT (datetime('now'))
-);
-
 CREATE TABLE IF NOT EXISTS store_settings (
     setting_key TEXT PRIMARY KEY,
     setting_value TEXT NOT NULL,
@@ -100,24 +94,3 @@ INSERT OR IGNORE INTO store_settings (setting_key, setting_value) VALUES
 ('store_name', 'MEJAPASS Kedai Utama'),
 ('qris_label', 'QRIS MEJAPASS OFFICIAL'),
 ('receipt_note', 'Terima kasih telah berkunjung ke MEJAPASS!');
-
-INSERT INTO admins_new (id, email, display_name, password_hash, role, created_at)
-SELECT id, email, display_name, password_hash, role, created_at
-FROM admins;
-
-DROP TABLE admins;
-
-ALTER TABLE admins_new RENAME TO admins;
-
-CREATE TABLE IF NOT EXISTS menu_images (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    menu_id INTEGER NOT NULL,
-    image_url TEXT NOT NULL DEFAULT '',
-    provider TEXT NOT NULL DEFAULT 'gdrive',
-    is_primary INTEGER NOT NULL DEFAULT 1,
-    created_at TEXT NOT NULL DEFAULT (datetime('now')),
-    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
-    FOREIGN KEY (menu_id) REFERENCES menu_items(id) ON DELETE CASCADE
-);
-
-CREATE INDEX IF NOT EXISTS idx_menu_images_menu_id ON menu_images(menu_id);

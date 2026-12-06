@@ -8,6 +8,7 @@ pages_bp = Blueprint("pages", __name__)
 
 PRIVILEGED_ROLES = {"owner", "kepala_admin"}
 VALID_ROLES = {"kasir", "lapangan", "dapur", "kepala_admin", "owner"}
+_SYSTEM_TABLES_READY = False
 
 ROLE_REDIRECT = {
     "owner": "/admin",
@@ -24,6 +25,9 @@ def _get_owner_emails():
 
 
 def _ensure_system_tables(db):
+    global _SYSTEM_TABLES_READY
+    if _SYSTEM_TABLES_READY:
+        return
     db.execute(
         """
         CREATE TABLE IF NOT EXISTS admins (
@@ -45,6 +49,7 @@ def _ensure_system_tables(db):
         )
         """
     )
+    _SYSTEM_TABLES_READY = True
 
 
 def _load_store_settings(db) -> dict:

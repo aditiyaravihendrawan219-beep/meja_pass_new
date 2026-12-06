@@ -17,6 +17,8 @@ RAW_TURSO_URL = (os.environ.get("TURSO_DATABASE_URL") or "").strip()
 TURSO_TOKEN = (os.environ.get("TURSO_AUTH_TOKEN") or "").strip()
 SQLITE_PATH = os.environ.get("SQLITE_DB_PATH") or str(BASE_DIR / "mejapass.db")
 
+_SCHEMA_INITIALIZED = False
+
 
 def _normalize_turso_http_url(url: str) -> str:
     clean = url.rstrip("/")
@@ -181,11 +183,13 @@ def get_db() -> DBWrapper:
     return DBWrapper(conn, is_turso_http=False)
 
 
-def init_db(seed: bool = True):
+def init_db(seed: bool = False, force_schema: bool = False):
+    global _SCHEMA_INITIALIZED
     db = get_db()
     try:
-        if SCHEMA_PATH.exists():
+        if (not _SCHEMA_INITIALIZED or force_schema) and SCHEMA_PATH.exists():
             db.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
+            _SCHEMA_INITIALIZED = True
         if seed and SEED_PATH.exists():
             db.executescript(SEED_PATH.read_text(encoding="utf-8"))
     finally:

@@ -6,72 +6,105 @@
   .font-tiro-brand {
     font-family: "Tiro Gurmukhi", serif;
   }
+  .menu-card-btn {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    background-color: #ffffff;
+  }
+  .menu-media-box {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    max-height: 11rem;
+    background-color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.5rem;
+    overflow: hidden;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .menu-media-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background-color: #ffffff;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
 </style>
 
 <div id="meja-app" data-table-no="{{ table_no }}" class="mejapass-shell min-h-screen bg-white flex flex-col justify-between relative overflow-x-hidden">
   <!-- HEADER UTAMA -->
-  <header class="bg-white border-b border-slate-200 px-6 lg:px-10 py-3.5 flex flex-wrap items-center justify-between gap-4 sticky top-0 z-30">
-    <div class="flex items-center gap-3.5">
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-full bg-[#E60000] text-white flex items-center justify-center font-tiro-brand text-xl shadow-sm">
+  <header class="bg-white border-b border-slate-200 px-3.5 sm:px-6 lg:px-10 py-3 flex flex-wrap items-center justify-between gap-2.5 sm:gap-4 sticky top-0 z-30">
+    <div class="flex items-center gap-2.5 sm:gap-3.5">
+      <div class="flex items-center gap-2">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#E60000] text-white flex items-center justify-center font-tiro-brand text-lg sm:text-xl shadow-sm shrink-0">
           M
         </div>
-        <div class="font-tiro-brand text-2xl lg:text-3xl tracking-wide text-slate-900 leading-none">
+        <div class="font-tiro-brand text-xl sm:text-2xl lg:text-3xl tracking-wide text-slate-900 leading-none">
           MEJA<span class="text-[#E60000]">PASS</span>
         </div>
       </div>
-      <span id="table-badge" class="px-3.5 py-1.5 rounded-full bg-[#820000] text-white text-xs lg:text-sm font-extrabold select-none cursor-pointer">
+      <span id="table-badge" class="px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-[#820000] text-white text-[11px] sm:text-xs lg:text-sm font-extrabold select-none cursor-pointer whitespace-nowrap">
         Meja {{ "%02d"|format(table_no) }}
       </span>
     </div>
 
-    <!-- PENCARIAN MENU -->
-    <div class="flex-1 max-w-xl min-w-[240px]">
-      <div class="relative">
-        <input id="search-menu" type="text" placeholder="Mencari makanan, minuman, atau cemilan yang Anda suka..."
-          class="w-full pl-4 pr-10 py-2 rounded-full bg-slate-100 border border-slate-200 text-sm font-semibold focus:outline-none focus:border-[#E60000] focus:bg-white" />
-        <span class="absolute right-4 top-2 text-slate-400 text-xs font-extrabold">Cari</span>
-      </div>
-    </div>
-
     <!-- LINK STAF TERSEMBUNYI (EASTER EGG) + IKON KERANJANG -->
-    <div class="flex items-center gap-2.5">
+    <div class="flex items-center gap-2 sm:gap-2.5 sm:order-3">
       <div id="staff-quick-links" class="hidden items-center gap-2 text-xs font-extrabold">
-        <a href="/admin/login" class="px-3.5 py-2 rounded-xl bg-[#820000] hover:bg-[#E60000] text-white shadow-sm transition">
+        <a href="/admin/login" class="px-3 py-2 rounded-xl bg-[#820000] hover:bg-[#E60000] text-white shadow-sm transition whitespace-nowrap">
           Login Staf
         </a>
       </div>
 
       <!-- TOMBOL IKON KERANJANG -->
       <button id="btn-open-drawer" type="button"
-        class="relative inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-[#E60000] hover:bg-[#820000] text-white font-black text-xs lg:text-sm shadow-sm transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+        class="relative inline-flex items-center gap-1.5 sm:gap-2.5 px-3 sm:px-4 py-2 rounded-2xl bg-[#E60000] hover:bg-[#820000] text-white font-black text-xs lg:text-sm shadow-sm transition shrink-0">
+        <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
         </svg>
-        <span>Keranjang</span>
+        <span class="hidden xs:inline sm:inline">Keranjang</span>
         <span id="cart-badge" class="px-2 py-0.5 rounded-full bg-white text-[#E60000] text-xs font-black">0</span>
       </button>
+    </div>
+
+    <!-- PENCARIAN MENU -->
+    <div class="w-full sm:flex-1 sm:max-w-xl sm:order-2">
+      <div class="relative">
+        <input id="search-menu" type="text" placeholder="Mencari makanan, minuman, atau cemilan..."
+          class="w-full pl-4 pr-12 py-2 rounded-full bg-slate-100 border border-slate-200 text-xs sm:text-sm font-semibold focus:outline-none focus:border-[#E60000] focus:bg-white" />
+        <span class="absolute right-4 top-2 sm:top-2.5 text-slate-400 text-xs font-extrabold">Cari</span>
+      </div>
     </div>
   </header>
 
   <!-- BAR KATEGORI MERAH -->
-  <nav class="bg-[#E60000] text-white px-6 lg:px-10 py-2.5 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-2 lg:gap-3 text-sm font-extrabold">
-      <button type="button" data-cat="Semua" class="cat-btn px-4 py-1.5 rounded-full bg-white text-[#E60000]">Semua</button>
-      <button type="button" data-cat="Makanan" class="cat-btn px-4 py-1.5 rounded-full hover:bg-white/15">Makanan</button>
-      <button type="button" data-cat="Minuman" class="cat-btn px-4 py-1.5 rounded-full hover:bg-white/15">Minuman</button>
-      <button type="button" data-cat="Cemilan" class="cat-btn px-4 py-1.5 rounded-full hover:bg-white/15">Cemilan</button>
+  <nav class="bg-[#E60000] text-white px-3.5 sm:px-6 lg:px-10 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2">
+    <div class="flex items-center gap-1.5 sm:gap-2.5 text-xs sm:text-sm font-extrabold overflow-x-auto no-scrollbar py-0.5">
+      <button type="button" data-cat="Semua" class="cat-btn px-3.5 sm:px-4 py-1.5 rounded-full bg-white text-[#E60000] whitespace-nowrap shrink-0">Semua</button>
+      <button type="button" data-cat="Makanan" class="cat-btn px-3.5 sm:px-4 py-1.5 rounded-full hover:bg-white/15 whitespace-nowrap shrink-0">Makanan</button>
+      <button type="button" data-cat="Minuman" class="cat-btn px-3.5 sm:px-4 py-1.5 rounded-full hover:bg-white/15 whitespace-nowrap shrink-0">Minuman</button>
+      <button type="button" data-cat="Cemilan" class="cat-btn px-3.5 sm:px-4 py-1.5 rounded-full hover:bg-white/15 whitespace-nowrap shrink-0">Cemilan</button>
     </div>
 
-    <div class="text-xs font-bold bg-[#820000]/75 px-4 py-1.5 rounded-full">
-      Panduan: 1. Pilih Menu &rarr; 2. Buka Keranjang &amp; Atur Bill/Catatan &rarr; 3. Bayar (QRIS Utama / Kasir)
+    <div class="text-[11px] sm:text-xs font-bold bg-[#820000]/75 px-3 sm:px-4 py-1.5 rounded-xl sm:rounded-full leading-snug">
+      Panduan: 1. Pilih Menu &rarr; 2. Buka Keranjang &amp; Atur Bill/Catatan &rarr; 3. Bayar (QRIS / Kasir)
     </div>
   </nav>
 
   <!-- KATALOG FULL WIDTH -->
-  <main class="flex-1 px-6 lg:px-10 py-5 flex flex-col gap-4 z-10">
+  <main class="flex-1 px-3.5 sm:px-6 lg:px-10 py-4 sm:py-5 flex flex-col gap-3.5 sm:gap-4 z-10">
     <!-- BAR TES LINK GOOGLE DRIVE CEPAT -->
-    <div class="bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 flex flex-col md:flex-row items-stretch md:items-center gap-3">
+    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 sm:px-4 sm:py-3 flex flex-col md:flex-row items-stretch md:items-center gap-2.5 sm:gap-3">
       <div class="text-xs font-extrabold text-slate-700 shrink-0">
         Tes Link Foto Google Drive:
       </div>
@@ -87,30 +120,30 @@
     </div>
 
     <!-- GRID MENU PENUH (HINGGA 6 KOLOM DI 1920x1080) -->
-    <div id="menu-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6 gap-4 content-start">
-      <!-- Dirender oleh JS dari database -->
+    <div id="menu-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 2xl:grid-cols-6 gap-2.5 sm:gap-4 items-stretch content-start">
+      <!-- Dirender oleh JS -->
     </div>
   </main>
 
   <!-- WAVE MERAH BAWAH -->
-  <div class="w-full h-12 bg-[#E60000] mt-4 flex items-center justify-between px-6 lg:px-10 text-white text-xs font-extrabold">
+  <footer class="w-full min-h-12 py-2.5 bg-[#E60000] mt-4 flex flex-col sm:flex-row items-center justify-between gap-1 px-3.5 sm:px-6 lg:px-10 text-white text-[11px] sm:text-xs font-extrabold text-center sm:text-left">
     <span>
-      <span class="font-tiro-brand text-sm tracking-wide">MEJA<span class="text-slate-950">PASS</span></span>
+      <span class="font-tiro-brand text-xs sm:text-sm tracking-wide">MEJA<span class="text-slate-950">PASS</span></span>
       • Sistem Pemesanan Mandiri &amp; Manajemen Meja Kedai
     </span>
-    <span id="footer-cart-summary">Keranjang: 0 item • Rp 0</span>
-  </div>
+    <span id="footer-cart-summary" class="whitespace-nowrap">Keranjang: 0 item • Rp 0</span>
+  </footer>
 
   <!-- DRAWER KERANJANG -->
   <div id="cart-drawer-backdrop" class="hidden fixed inset-0 z-40 bg-black/50 flex justify-end">
-    <aside id="cart-drawer" class="w-full max-w-lg bg-white h-full shadow-2xl flex flex-col justify-between overflow-y-auto p-5 lg:p-6 gap-4">
+    <aside id="cart-drawer" class="w-full max-w-lg bg-white h-full shadow-2xl flex flex-col justify-between overflow-y-auto p-4 sm:p-6 gap-4">
       <div class="space-y-4">
         <div class="flex items-center justify-between border-b border-slate-200 pb-3">
           <div>
-            <h2 class="text-lg font-black text-slate-900">Ringkasan Pesanan</h2>
-            <p class="text-xs text-slate-500 font-semibold">Meja {{ "%02d"|format(table_no) }} • Single/Split Bill, catatan &amp; pembayaran</p>
+            <h2 class="text-base sm:text-lg font-black text-slate-900">Ringkasan Pesanan</h2>
+            <p class="text-[11px] sm:text-xs text-slate-500 font-semibold">Meja {{ "%02d"|format(table_no) }} • Single/Split Bill, catatan &amp; pembayaran</p>
           </div>
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-2.5 sm:gap-3">
             <button id="btn-clear-cart" type="button" class="text-xs font-extrabold text-[#E60000] hover:underline">
               Kosongkan
             </button>
@@ -236,8 +269,6 @@
   const mejaEl = document.getElementById("meja-app");
   const TABLE_NO = Number(mejaEl?.dataset.tableNo || 1);
 
-  const hiddenMenuNames = ["paket babi"];
-
   let allMenus = [];
   let activeCategory = 'Semua';
   let cart = [];
@@ -250,6 +281,65 @@
 
   function formatRp(num) {
     return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+  }
+
+  function escapeAttr(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function dedupeMenus(rawMenus) {
+    const list = Array.isArray(rawMenus) ? rawMenus : [];
+    const seenIds = new Set();
+    const seenSignatures = new Set();
+
+    return list.filter((m) => {
+      const menuId = Number(m?.id);
+      const signature = [
+        String(m?.name || "").trim().toLowerCase(),
+        String(m?.category || "").trim().toLowerCase(),
+        Number(m?.price || 0),
+      ].join("|");
+
+      if (Number.isFinite(menuId) && seenIds.has(menuId)) return false;
+      if (seenSignatures.has(signature)) return false;
+
+      if (Number.isFinite(menuId)) seenIds.add(menuId);
+      seenSignatures.add(signature);
+      return true;
+    });
+  }
+
+  function normalizeToDirectImageUrl(rawUrl) {
+    const raw = String(rawUrl || "").trim();
+    if (!raw || raw.startsWith("TEMPEL_LINK_DRIVE_")) return "";
+
+    if (typeof resolveDriveImageUrl === "function") {
+      const resolved = String(resolveDriveImageUrl(raw) || "").trim();
+      if (resolved && !resolved.startsWith("TEMPEL_LINK_DRIVE_")) {
+        const mResolved =
+          resolved.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+          resolved.match(/[?&]id=([a-zA-Z0-9_-]+)/) ||
+          resolved.match(/\/d\/([a-zA-Z0-9_-]+)/);
+        if (mResolved) {
+          return `https://lh3.googleusercontent.com/d/${mResolved[1]}=w800`;
+        }
+        return resolved;
+      }
+    }
+
+    const driveMatch =
+      raw.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+      raw.match(/[?&]id=([a-zA-Z0-9_-]+)/) ||
+      raw.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    if (driveMatch && raw.includes("drive.google.com")) {
+      return `https://lh3.googleusercontent.com/d/${driveMatch[1]}=w800`;
+    }
+
+    return raw;
   }
 
   function unlockStaffBar() {
@@ -285,16 +375,28 @@
   }
 
   async function loadMenus() {
-    const res = await fetch('/api/menus');
-    const data = await res.json();
-    allMenus = (data.menus || []).filter(m => !hiddenMenuNames.includes((m.name || '').trim().toLowerCase()));
+    try {
+      const res = await fetch('/api/menus');
+      if (!res.ok) throw new Error('Gagal mengambil data menu dari server');
+      const data = await res.json();
 
-    const sel = document.getElementById('test-menu-select');
-    if (sel) {
-      sel.innerHTML = allMenus.map(m => `<option value="${m.id}">#${m.id} • ${m.name} (${m.category})</option>`).join('');
+      allMenus = dedupeMenus(data.menus);
+
+      const sel = document.getElementById('test-menu-select');
+      if (sel) {
+        sel.innerHTML = allMenus
+          .map(m => `<option value="${m.id}">#${m.id} • ${escapeAttr(m.name)} (${escapeAttr(m.category)})</option>`)
+          .join('');
+      }
+
+      renderMenus();
+    } catch (err) {
+      console.error(err);
+      const grid = document.getElementById('menu-grid');
+      if (grid) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-sm font-bold text-red-600 bg-red-50 rounded-2xl">Gagal memuat menu dari database.</div>`;
+      }
     }
-
-    renderMenus();
   }
 
   function applyCatalogImageTransparency() {
@@ -310,7 +412,11 @@
   function renderMenus() {
     const q = (document.getElementById('search-menu')?.value || '').trim().toLowerCase();
     const filtered = allMenus.filter(m => {
-      const matchCat = activeCategory === 'Semua' || (m.category || '').toLowerCase() === activeCategory.toLowerCase();
+      const itemCat = (m.category || '').toLowerCase();
+      const matchCat =
+        activeCategory === 'Semua' ||
+        itemCat === activeCategory.toLowerCase() ||
+        (activeCategory.toLowerCase() === 'cemilan' && itemCat === 'snack');
       const matchQ = !q || (m.name || '').toLowerCase().includes(q);
       return matchCat && matchQ;
     });
@@ -325,34 +431,35 @@
 
     grid.innerHTML = filtered.map(m => {
       const available = Number(m.is_available) === 1;
-      const dbLink = (m.image_url || "").trim();
-      const imgUrl = resolveDriveImageUrl(dbLink);
-      const hasValidLink = Boolean(imgUrl) && !imgUrl.startsWith("TEMPEL_LINK_DRIVE_");
+      const imgUrl = normalizeToDirectImageUrl(m.image_url);
+      const safeName = escapeAttr(m.name);
+      const safeCat = escapeAttr(m.category);
+      const safeUrl = escapeAttr(imgUrl);
 
-      const mediaHtml = hasValidLink
-        ? `<div class="w-full h-36 bg-white flex items-center justify-center overflow-hidden p-2">
-             <img src="${imgUrl}" data-raw-url="${imgUrl}" alt="${m.name}" loading="lazy" decoding="async"
-               onerror="this.onerror=null;this.closest('div').outerHTML='<div class=\\'w-full h-36 bg-white flex flex-col items-center justify-center p-2 text-center\\'><span class=\\'text-[11px] font-bold text-slate-400\\'>${m.category}</span><span class=\\'text-xs font-extrabold text-slate-600 mt-1\\'>Gagal muat link Drive</span></div>';"
-               class="w-full h-full object-contain bg-white mix-blend-darken" />
+      const mediaHtml = imgUrl
+        ? `<div class="menu-media-box">
+             <img src="${safeUrl}" data-raw-url="${safeUrl}" alt="${safeName}" loading="lazy" decoding="async"
+               onerror="this.onerror=null;this.closest('div').outerHTML='<div class=\\'menu-media-box flex-col text-center\\'><span class=\\'text-[11px] font-bold text-slate-400\\'>${safeCat}</span><span class=\\'text-xs font-extrabold text-slate-600 mt-1\\'>Gagal muat link Drive</span></div>';"
+               class="menu-media-img" />
            </div>`
-        : `<div class="w-full h-36 bg-white flex flex-col items-center justify-center p-2 text-center">
-             <span class="text-[11px] font-bold text-slate-400">${m.category}</span>
+        : `<div class="menu-media-box flex-col text-center">
+             <span class="text-[11px] font-bold text-slate-400">${safeCat}</span>
              <span class="text-xs font-extrabold text-slate-500 mt-1">Foto belum ditautkan</span>
            </div>`;
 
       return `
         <button type="button" ${available ? `onclick="addToCart(${m.id})"` : 'disabled'}
-          class="border-2 ${available ? 'border-slate-200 hover:border-[#E60000] bg-white' : 'border-slate-200 bg-slate-100 opacity-60 cursor-not-allowed'} rounded-2xl overflow-hidden text-left flex flex-col justify-between transition shadow-xs">
+          class="menu-card-btn border-2 ${available ? 'border-slate-200 hover:border-[#E60000]' : 'border-slate-200 bg-slate-100 opacity-60 cursor-not-allowed'} rounded-2xl overflow-hidden text-left transition shadow-xs">
           <div>
             ${mediaHtml}
-            <div class="p-3">
-              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">${m.category}</div>
-              <div class="text-sm font-black text-slate-900 leading-snug mt-0.5">${m.name}</div>
+            <div class="p-2.5 sm:p-3">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">${safeCat}</div>
+              <div class="text-xs sm:text-sm font-black text-slate-900 leading-snug mt-0.5 line-clamp-2">${safeName}</div>
             </div>
           </div>
-          <div class="${available ? 'bg-[#E60000]' : 'bg-slate-400'} text-white font-black text-xs px-3.5 py-2 flex items-center justify-between">
-            <span>${formatRp(m.price)}</span>
-            <span>${available ? '+ Tambah' : 'Habis'}</span>
+          <div class="${available ? 'bg-[#E60000]' : 'bg-slate-400'} text-white font-black text-[11px] sm:text-xs px-2.5 sm:px-3.5 py-2 flex items-center justify-between gap-1">
+            <span class="whitespace-nowrap">${formatRp(m.price)}</span>
+            <span class="whitespace-nowrap">${available ? '+ Tambah' : 'Habis'}</span>
           </div>
         </button>
       `;
@@ -418,7 +525,7 @@
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 space-y-2">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <div class="text-xs font-black text-slate-900">${item.item_name}</div>
+              <div class="text-xs font-black text-slate-900">${escapeAttr(item.item_name)}</div>
               <div class="text-[11px] font-bold text-[#E60000]">${formatRp(sub)}</div>
             </div>
             <div class="flex items-center gap-1.5">
@@ -427,11 +534,11 @@
               <button type="button" onclick="updateQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-[#E60000] text-white font-black text-xs">+</button>
             </div>
           </div>
-          <input type="text" value="${item.note}" oninput="cart[${idx}].note = this.value"
+          <input type="text" value="${escapeAttr(item.note)}" oninput="cart[${idx}].note = this.value"
             placeholder="Catatan item (misal: pedas sedang, es dipisah)"
             class="w-full px-2.5 py-1.5 rounded-lg bg-white border border-slate-200 text-[11px] font-medium" />
           ${billMode === 'split' ? `
-            <input type="text" value="${item.split_person}" oninput="cart[${idx}].split_person = this.value; renderSplitOnly();"
+            <input type="text" value="${escapeAttr(item.split_person)}" oninput="cart[${idx}].split_person = this.value; renderSplitOnly();"
               placeholder="Nama patungan (misal: Ravi / Salwa)"
               class="w-full px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-300 text-[11px] font-bold text-amber-950" />
           ` : ''}
@@ -445,7 +552,7 @@
     if (billMode === 'split') {
       splitBox.classList.remove('hidden');
       splitList.innerHTML = Object.entries(splitTotals)
-        .map(([person, amt]) => `<div class="flex justify-between"><span>${person}</span><b>${formatRp(amt)}</b></div>`)
+        .map(([person, amt]) => `<div class="flex justify-between"><span>${escapeAttr(person)}</span><b>${formatRp(amt)}</b></div>`)
         .join('');
     } else {
       splitBox.classList.add('hidden');
@@ -460,7 +567,7 @@
       splitTotals[k] = (splitTotals[k] || 0) + (item.qty * item.unit_price);
     });
     splitList.innerHTML = Object.entries(splitTotals)
-      .map(([person, amt]) => `<div class="flex justify-between"><span>${person}</span><b>${formatRp(amt)}</b></div>`)
+      .map(([person, amt]) => `<div class="flex justify-between"><span>${escapeAttr(person)}</span><b>${formatRp(amt)}</b></div>`)
       .join('');
   }
 
@@ -533,8 +640,8 @@
       activeCategory = btn.dataset.cat;
       document.querySelectorAll('.cat-btn').forEach(b => {
         b.className = b === btn
-          ? 'cat-btn px-4 py-1.5 rounded-full bg-white text-[#E60000]'
-          : 'cat-btn px-4 py-1.5 rounded-full hover:bg-white/15';
+          ? 'cat-btn px-3.5 sm:px-4 py-1.5 rounded-full bg-white text-[#E60000] whitespace-nowrap shrink-0'
+          : 'cat-btn px-3.5 sm:px-4 py-1.5 rounded-full hover:bg-white/15 whitespace-nowrap shrink-0';
       });
       renderMenus();
     });
@@ -621,8 +728,8 @@
           renderBarcodeVisual(simCode);
 
           document.getElementById('rec-detail').innerHTML = `
-            <div>Pemesan: <b>${o.customer_name}</b> • Meja <b>${o.table_number}</b> ${o.is_addon ? '<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black">TAMBAHAN</span>' : ''}</div>
-            <div>Total: <b>${formatRp(o.total_amount)}</b> (${o.payment_method.toUpperCase()})</div>
+            <div>Pemesan: <b>${escapeAttr(o.customer_name)}</b> • Meja <b>${o.table_number}</b> ${o.is_addon ? '<span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-black">TAMBAHAN</span>' : ''}</div>
+            <div>Total: <b>${formatRp(o.total_amount)}</b> (${escapeAttr((o.payment_method || '').toUpperCase())})</div>
           `;
           cart = [];
           renderCart();
@@ -636,3 +743,5 @@
   loadMenus();
 </script>
 {% endblock %}
+
+

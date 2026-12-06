@@ -13,7 +13,8 @@ def create_app() -> Flask:
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "mejapass-dev-secret-key")
 
     try:
-        init_db(seed=True)
+        # seed=False agar data tidak bertambah otomatis tiap start / reload
+        init_db(seed=False)
     except Exception as exc:
         print(f"[MEJAPASS DB INIT WARNING]: {exc}")
 

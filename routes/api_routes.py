@@ -10,6 +10,7 @@ from db import get_db
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
 VALID_MENU_CATEGORIES = ("Makanan", "Minuman", "Cemilan", "Snack")
+_ENSURED_TABLES = set()
 
 
 def _to_db_category(category: str) -> str:
@@ -38,6 +39,8 @@ def _detect_provider(url: str) -> str:
 
 
 def _ensure_menu_images_table(db):
+    if "menu_images" in _ENSURED_TABLES:
+        return
     db.execute(
         """
         CREATE TABLE IF NOT EXISTS menu_images (
@@ -55,6 +58,7 @@ def _ensure_menu_images_table(db):
     db.execute(
         "CREATE INDEX IF NOT EXISTS idx_menu_images_menu_id ON menu_images(menu_id)"
     )
+    _ENSURED_TABLES.add("menu_images")
 
 
 def _sync_primary_menu_image(db, menu_id: int, image_url: str):
@@ -92,6 +96,8 @@ def _sync_primary_menu_image(db, menu_id: int, image_url: str):
 
 
 def _ensure_waitlist_table(db):
+    if "waitlist" in _ENSURED_TABLES:
+        return
     db.execute(
         """
         CREATE TABLE IF NOT EXISTS waitlist (
@@ -105,6 +111,7 @@ def _ensure_waitlist_table(db):
         )
         """
     )
+    _ENSURED_TABLES.add("waitlist")
 
 
 def _get_settings(db) -> dict:
@@ -112,14 +119,15 @@ def _get_settings(db) -> dict:
     if rows:
         return rows[0]
     db.execute(
-        "INSERT INTO settings (id, store_name, wa_footer, admin_reg_token, force_takeaway) VALUES (1, ?, ?, ?, 0)",
+        "INSERT OR IGNORE INTO settings (id, store_name, wa_footer, admin_reg_token, force_takeaway) VALUES (1, ?, ?, ?, 0)",
         (
             "MEJAPASS Cafe & Eatery",
             "Terima kasih telah berkunjung ke MEJAPASS.",
             os.environ.get("ADMIN_REG_TOKEN", "MEJAPASS-2026"),
         ),
     )
-    return db.query("SELECT * FROM settings WHERE id = 1")[0]
+    rows_after = db.query("SELECT * FROM settings WHERE id = 1")
+    return rows_after[0] if rows_after else {}
 
 
 def staff_api_required(allowed_roles=None):
@@ -313,7 +321,7 @@ def create_menu():
         )[0]
         return jsonify({"menu": item}), 201
     except Exception as exc:
-        return jsonify({"error": f"Gagal menyimpan menu ke Turso: {exc}"}), 500
+        return jsonify({"error": f"Gagal menyimpan menu ke database: {exc}"}), 500
     finally:
         db.close()
 
