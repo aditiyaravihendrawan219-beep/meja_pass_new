@@ -1,937 +1,469 @@
-<<<<<<< HEAD
 {% extends "base.html" %}
-{% block title %}MEJAPASS — Dashboard Admin Lapangan{% endblock %}
+{% block title %}MEJAPASS — Admin Lapangan{% endblock %}
 
 {% block content %}
 <style>
-  .lapangan-bg {
-    background:
-      radial-gradient(circle at 6% 8%, rgba(230, 0, 0, 0.045), transparent 34%),
-      radial-gradient(circle at 94% 92%, rgba(110, 11, 11, 0.06), transparent 38%),
-      #f2f4f7;
-  }
-  .maroon-sidebar {
-    background:
-      radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
-      linear-gradient(155deg, #6e0b0b 0%, #480505 100%);
-    background-size: 18px 18px, 100% 100%;
-  }
-  .bg-maroon-active {
-    background-color: #7a0a0a;
-  }
-  .bg-maroon-active:hover {
-    background-color: #5b0606;
-  }
-  .bg-brand-red {
-    background-color: #e60000;
-  }
-  .bg-brand-red:hover {
-    background-color: #c20000;
-  }
-  .text-brand-red {
-    color: #e60000;
-  }
-  .text-maroon {
-    color: #7a0a0a;
+  .font-tiro-brand {
+    font-family: "Tiro Gurmukhi", serif;
   }
 </style>
 
-<div class="min-h-screen lapangan-bg text-slate-900 flex flex-col justify-between relative overflow-x-clip">
-  <!-- SIDEBAR OVERLAY & DRAWER -->
-  <div
-    id="sidebarOverlay"
-    class="fixed inset-0 z-40 hidden bg-slate-950/50 backdrop-blur-xs transition-opacity"
-  ></div>
-
-  <aside
-    id="lapanganSidebar"
-    class="maroon-sidebar fixed top-0 left-0 z-50 h-full w-72 -translate-x-full transition-transform duration-300 text-white p-6 flex flex-col justify-between shadow-2xl"
-  >
-    <div class="flex flex-col items-center text-center pt-4 space-y-3">
-      <div class="flex h-24 w-24 items-center justify-center rounded-full bg-slate-200 text-slate-800 text-2xl font-black shadow-inner">
-        {{ (staff.display_name or staff.email or 'AL')[0] | upper }}
-      </div>
-      <div>
-        <div class="text-base font-bold tracking-wide">
-          {{ staff.display_name or 'Admin Lapangan' }}
+<div class="min-h-screen bg-[#f6f7f9] flex flex-col justify-between">
+  <div>
+    <!-- HEADER -->
+    <header class="bg-white border-b border-slate-200 px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#E60000] text-white flex items-center justify-center font-tiro-brand text-xl shadow-xs">
+          M
         </div>
-        <div class="text-[11px] text-rose-200/85 break-all mt-0.5">
-          {{ staff.email or '-' }}
-        </div>
-        <span class="mt-2 inline-block rounded-md bg-white/15 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-rose-100">
-          {{ (staff.role or 'lapangan') | replace('_', ' ') }}
-        </span>
-      </div>
-
-      <div class="w-full pt-4 border-t border-white/15 flex flex-col gap-2 text-xs font-semibold">
-        <a
-          href="{{ url_for('pages.dashboard_lapangan') }}"
-          class="w-full rounded-xl bg-white/10 hover:bg-white/20 px-4 py-2.5 text-center transition"
-        >
-          Dashboard Lapangan
-        </a>
-        {% if staff.can_manage_settings %}
-        <a
-          href="{{ url_for('pages.admin_pengaturan_page') }}"
-          class="w-full rounded-xl bg-white/10 hover:bg-white/20 px-4 py-2.5 text-center transition"
-        >
-          Pengaturan Kedai
-        </a>
-        {% endif %}
-      </div>
-    </div>
-
-    <div class="pt-4 border-t border-white/15">
-      <a
-        href="{{ url_for('pages.admin_logout') }}"
-        class="block w-full rounded-xl bg-white/10 hover:bg-red-600 px-4 py-2.5 text-center text-xs font-extrabold text-white transition"
-      >
-        Keluar (Logout)
-      </a>
-    </div>
-  </aside>
-
-  <!-- TOP NAVBAR -->
-  <header class="sticky top-0 z-30 w-full px-3 sm:px-6 lg:px-8 pt-3">
-    <nav class="mx-auto w-full max-w-[1440px] rounded-2xl border border-slate-200/90 bg-white/95 backdrop-blur-md px-4 sm:px-6 py-3 shadow-[0_6px_24px_rgba(15,23,42,0.05)]">
-      <div class="flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 min-w-0">
-          <button
-            type="button"
-            id="btnToggleSidebar"
-            title="Buka Menu"
-            class="flex h-9 w-9 shrink-0 flex-col items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 cursor-pointer"
-          >
-            <span class="block h-0.5 w-5 bg-slate-900 rounded-full"></span>
-            <span class="block h-0.5 w-5 bg-slate-900 rounded-full"></span>
-            <span class="block h-0.5 w-5 bg-slate-900 rounded-full"></span>
-          </button>
-          <div class="min-w-0">
-            <h1 class="text-sm sm:text-base font-bold text-slate-950 truncate">
-              Selamat datang, {{ staff.display_name or 'Admin Lapangan' }}
-            </h1>
-            <p class="text-[11px] font-medium text-slate-500 truncate">
-              Kelola status meja &amp; antrean pelanggan • <span class="font-semibold text-maroon">{{ (staff.role or 'lapangan') | replace('_', ' ') | upper }}</span>
-            </p>
-          </div>
-        </div>
-
-        <div class="hidden md:block flex-1 max-w-xs mx-2">
-          <div class="flex items-center gap-2 rounded-full bg-slate-100 px-4 py-2 border border-slate-200/70">
-            <span class="text-xs text-slate-400">🔍</span>
-            <input
-              type="text"
-              id="searchInput"
-              placeholder="Cari nomor meja (mis. M04)..."
-              class="w-full bg-transparent text-xs font-medium text-slate-700 placeholder:text-slate-400 focus:outline-none"
-            />
-          </div>
-        </div>
-
-        <div class="flex items-center gap-3 shrink-0">
-          <span id="syncIndicator" class="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[10px] font-bold text-emerald-700">
-            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-            <span>Turso Sync</span>
-          </span>
-          <a href="{{ url_for('pages.dashboard_lapangan') }}" class="text-xl font-black tracking-tight leading-none">
-            <span class="text-slate-800">MEJA</span><span class="text-brand-red">PASS</span>
-          </a>
-        </div>
-      </div>
-    </nav>
-  </header>
-
-  <!-- KONTEN UTAMA -->
-  <main class="mx-auto w-full max-w-[1440px] flex-1 px-3 sm:px-6 lg:px-8 py-6 space-y-6 relative z-10">
-    <div id="lapanganNotice" class="hidden rounded-2xl border px-4 py-3 text-xs font-bold"></div>
-
-    <!-- CARD 1: KONTROL STATUS MEJA 01 - 30 -->
-    <section class="rounded-[20px] border border-slate-200/90 bg-white p-5 sm:p-7 shadow-[0_6px_24px_rgba(15,23,42,0.04)]">
-      <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-5">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-slate-900">Kontrol Status Meja 01 - 30</h2>
-          <p class="text-xs text-slate-500 mt-0.5">Klik nomor meja untuk mengubah status &amp; menyimpannya ke database</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-3.5 text-xs font-semibold text-slate-700">
-          <div class="flex items-center gap-1.5">
-            <span class="h-2.5 w-2.5 rounded-full bg-teal-600 inline-block"></span>
-            <span>kosong</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-tiro-brand text-xl sm:text-2xl tracking-wide text-slate-900 leading-none">
+              MEJA<span class="text-[#E60000]">PASS</span>
+            </span>
+            <span class="px-2 py-0.5 rounded bg-[#1e1b18] text-white text-[10px] font-black uppercase tracking-wider">
+              Admin Lapangan
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-extrabold">
+              ● Cloud Turso Aktif
+            </span>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span class="h-2.5 w-2.5 rounded-full bg-red-600 inline-block"></span>
-            <span>terisi</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="h-2.5 w-2.5 rounded-full bg-yellow-500 inline-block"></span>
-            <span>nonaktif</span>
-          </div>
+          <p class="text-xs text-slate-500 font-semibold mt-0.5">
+            MEJAPASS Cafe &amp; Eatery • {{ staff.display_name if staff else 'Staf Lapangan' }} ({{ staff.email if staff else '' }})
+          </p>
         </div>
       </div>
 
-      <div id="tablesGrid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-3">
-        <!-- Grid meja M01 - M30 dirender via static/js/admin_lapangan.js -->
-      </div>
-    </section>
-
-    <!-- CARD 2: ANTREAN TUNGGU & ARAHAN MEJA -->
-    <section class="rounded-[20px] border border-slate-200/90 bg-white p-5 sm:p-7 shadow-[0_6px_24px_rgba(15,23,42,0.04)]">
-      <span class="text-[10px] font-bold uppercase tracking-wider text-amber-600">waiting list</span>
-      <h2 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5">Antrean Tunggu &amp; Arahan Meja</h2>
-
-      <form id="queueForm" class="mt-4 rounded-2xl border border-slate-200 p-4 sm:p-5">
-        <h3 class="text-center text-xs sm:text-sm font-bold text-slate-900 mb-3.5">Catat Pelanggan Menunggu Meja</h3>
-        <div class="flex flex-col sm:flex-row gap-3 mb-3">
-          <input
-            type="text"
-            id="custName"
-            placeholder="Nama Pelanggan"
-            class="flex-3 rounded-xl bg-slate-200/80 px-3.5 py-2.5 text-xs sm:text-sm font-medium text-slate-800 placeholder:text-slate-500 focus:bg-slate-200 focus:outline-none"
-          />
-          <input
-            type="number"
-            id="custPax"
-            value="2"
-            min="1"
-            max="20"
-            class="sm:w-24 rounded-xl bg-slate-200/80 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-center text-slate-800 focus:bg-slate-200 focus:outline-none"
-          />
-        </div>
-        <button
-          type="submit"
-          class="w-full rounded-xl bg-brand-red py-2.5 text-xs sm:text-sm font-semibold text-white transition cursor-pointer"
-        >
-          + Masukkan Ke Daftar Tunggu
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-refresh-all" type="button"
+          class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-extrabold transition">
+          Refresh
         </button>
-      </form>
-
-      <div class="mt-5 mb-3 flex items-center justify-between text-xs font-bold text-slate-900">
-        <span>Daftar Menunggu Giliran</span>
-        <span id="queueCount" class="text-slate-500">0 Antrean</span>
+        <button id="btn-empty-all" type="button"
+          class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-extrabold transition">
+          Kosongkan Semua
+        </button>
+        <button id="btn-red-all" type="button"
+          class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold transition">
+          Merahkan Semua
+        </button>
+        <a href="/admin"
+          class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-extrabold transition">
+          Dashboard Kasir
+        </a>
+        <a href="/admin/logout"
+          class="px-4 py-2 rounded-xl bg-[#111827] hover:bg-[#E60000] text-white text-xs font-black transition">
+          Logout
+        </a>
       </div>
-
-      <div id="queueList" class="flex flex-col gap-2.5">
-        <!-- Daftar antrean dirender via static/js/admin_lapangan.js -->
-      </div>
-    </section>
-  </main>
-
-  <!-- AKSEN GELOMBANG MERAH DI BAWAH -->
-  <svg class="pointer-events-none fixed bottom-0 left-0 w-full h-16 z-0" viewBox="0 0 1440 120" preserveAspectRatio="none">
-    <path fill="#e60000" d="M0,30 C320,120 1120,0 1440,80 L1440,120 L0,120 Z"></path>
-  </svg>
-</div>
-
-<script src="{{ url_for('static', filename='js/admin_lapangan.js') }}"></script>
-{% endblock %}
-=======
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MEJAPASS - Dashboard Admin Lapangan</title>
-    <!-- Menggunakan Google Fonts Poppins -->
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Poppins', sans-serif;
-        }
-
-        body {
-            background-color: #f4f6f8;
-            color: #1e293b;
-            min-height: 100vh;
-            position: relative;
-            overflow-x: hidden;
-            padding-bottom: 80px;
-        }
-
-        /* ================= SIDEBAR MENU (GAMBAR 2) ================= */
-        .sidebar-overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.45);
-            z-index: 998;
-            display: none;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .sidebar-overlay.active {
-            display: block;
-            opacity: 1;
-        }
-
-        .sidebar {
-            position: fixed;
-            top: 0;
-            left: -300px;
-            width: 280px;
-            height: 100%;
-            background-color: #780606; /* Merah Maroon gelap sesuai gambar 2 */
-            color: #ffffff;
-            z-index: 999;
-            padding: 50px 25px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            transition: left 0.3s ease;
-            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.25);
-        }
-
-        .sidebar.active {
-            left: 0;
-        }
-
-        .avatar-circle {
-            width: 115px;
-            height: 115px;
-            border-radius: 50%;
-            background-color: #d9d9d9;
-            margin-bottom: 22px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-
-        .sidebar-name {
-            font-size: 16px;
-            font-weight: 600;
-            margin-bottom: 24px;
-            text-align: center;
-        }
-
-        .btn-logout {
-            background: transparent;
-            border: none;
-            color: #ffffff;
-            font-size: 15px;
-            font-weight: 500;
-            cursor: pointer;
-            padding: 8px 20px;
-            border-radius: 8px;
-            transition: background 0.2s;
-        }
-
-        .btn-logout:hover {
-            background: rgba(255, 255, 255, 0.15);
-        }
-
-        /* ================= TOP NAVBAR ================= */
-        .navbar {
-            background-color: #ffffff;
-            padding: 16px 32px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .nav-left {
-            display: flex;
-            align-items: center;
-            gap: 18px;
-        }
-
-        .hamburger-btn {
-            background: none;
-            border: none;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-            padding: 5px;
-        }
-
-        .hamburger-btn span {
-            display: block;
-            width: 26px;
-            height: 3px;
-            background-color: #111827;
-            border-radius: 2px;
-        }
-
-        .welcome-text h2 {
-            font-size: 16px;
-            font-weight: 700;
-            color: #111827;
-        }
-
-        .welcome-text p {
-            font-size: 11px;
-            color: #6b7280;
-        }
-
-        .nav-center {
-            flex: 1;
-            max-width: 340px;
-            margin: 0 20px;
-        }
-
-        .search-box {
-            display: flex;
-            align-items: center;
-            background-color: #f3f4f6;
-            border-radius: 20px;
-            padding: 8px 16px;
-            gap: 8px;
-        }
-
-        .search-box input {
-            border: none;
-            background: transparent;
-            outline: none;
-            width: 100%;
-            font-size: 12px;
-            color: #374151;
-        }
-
-        .brand-logo {
-            font-size: 20px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-        }
-
-        .brand-logo .meja {
-            color: #374151;
-        }
-
-        .brand-logo .pass {
-            color: #dc2626;
-        }
-
-        /* ================= MAIN CONTAINER ================= */
-        .container {
-            max-width: 1050px;
-            margin: 28px auto;
-            padding: 0 20px;
-            display: flex;
-            flex-direction: column;
-            gap: 24px;
-            position: relative;
-            z-index: 2;
-        }
-
-        .card {
-            background-color: #ffffff;
-            border-radius: 18px;
-            padding: 24px 28px;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.05);
-        }
-
-        /* ================= SECTION 1: KONTROL STATUS MEJA ================= */
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-
-        .card-title h3 {
-            font-size: 17px;
-            font-weight: 700;
-            color: #111827;
-        }
-
-        .card-title p {
-            font-size: 12px;
-            color: #6b7280;
-            margin-top: 2px;
-        }
-
-        .legend {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            font-size: 11px;
-            font-weight: 600;
-        }
-
-        .legend-item {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-        }
-
-        .dot.kosong { background-color: #0d9488; }
-        .dot.terisi { background-color: #dc2626; }
-        .dot.nonaktif { background-color: #eab308; }
-
-        .tables-grid {
-            display: grid;
-            grid-template-columns: repeat(6, 1fr);
-            gap: 12px;
-        }
-
-        .table-btn {
-            border-radius: 10px;
-            padding: 12px 8px;
-            text-align: center;
-            cursor: pointer;
-            transition: transform 0.15s ease, box-shadow 0.15s ease;
-            user-select: none;
-            border: 1px solid transparent;
-        }
-
-        .table-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
-        }
-
-        .table-btn .table-num {
-            display: block;
-            font-size: 13px;
-            font-weight: 700;
-            margin-bottom: 2px;
-        }
-
-        .table-btn .table-status {
-            display: block;
-            font-size: 11px;
-            font-weight: 600;
-        }
-
-        /* Status Colors */
-        .table-btn.kosong {
-            background-color: #f0fdfa;
-            border-color: #ccfbf1;
-            color: #0f766e;
-        }
-
-        .table-btn.terisi {
-            background-color: #fef2f2;
-            border-color: #fecaca;
-            color: #dc2626;
-        }
-
-        .table-btn.nonaktif {
-            background-color: #fefce8;
-            border-color: #fef08a;
-            color: #ca8a04;
-        }
-
-        /* ================= SECTION 2: ANTREAN TUNGGU ================= */
-        .waiting-tag {
-            font-size: 10px;
-            font-weight: 700;
-            color: #d97706;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-        }
-
-        .queue-form-box {
-            border: 1px solid #e5e7eb;
-            border-radius: 14px;
-            padding: 18px 22px;
-            margin-top: 14px;
-        }
-
-        .queue-form-box h4 {
-            text-align: center;
-            font-size: 13px;
-            font-weight: 700;
-            margin-bottom: 14px;
-            color: #111827;
-        }
-
-        .input-row {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 12px;
-        }
-
-        .input-row input[type="text"] {
-            flex: 3;
-            background-color: #d1d5db;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 14px;
-            font-size: 13px;
-            color: #1f2937;
-            outline: none;
-        }
-
-        .input-row input[type="number"] {
-            flex: 1;
-            background-color: #d1d5db;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 14px;
-            font-size: 13px;
-            text-align: center;
-            color: #1f2937;
-            outline: none;
-        }
-
-        .btn-add-queue {
-            width: 100%;
-            background-color: #e60000;
-            color: #ffffff;
-            border: none;
-            border-radius: 8px;
-            padding: 11px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-
-        .btn-add-queue:hover {
-            background-color: #cc0000;
-        }
-
-        .queue-list-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin: 20px 0 12px;
-            font-size: 12px;
-            font-weight: 700;
-            color: #111827;
-        }
-
-        .queue-list {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .queue-item {
-            background-color: #d1d5db;
-            border-radius: 10px;
-            padding: 12px 18px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .queue-info h5 {
-            font-size: 13px;
-            font-weight: 700;
-            color: #111827;
-        }
-
-        .queue-info span {
-            font-size: 11px;
-            color: #4b5563;
-        }
-
-        .queue-actions {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-        }
-
-        .btn-assign {
-            background-color: #0d7a72;
-            color: #ffffff;
-            border: none;
-            border-radius: 6px;
-            padding: 8px 24px;
-            font-size: 11px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-
-        .btn-assign:hover {
-            background-color: #095c56;
-        }
-
-        .btn-remove {
-            background: none;
-            border: none;
-            color: #991b1b;
-            font-size: 18px;
-            font-weight: 600;
-            cursor: pointer;
-            padding: 0 6px;
-        }
-
-        /* ================= BOTTOM WAVE FOOTER ================= */
-        .bottom-wave {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 75px;
-            z-index: 1;
-            pointer-events: none;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .tables-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
-            .nav-center {
-                display: none;
-            }
-            .queue-item {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 10px;
-            }
-            .queue-actions {
-                width: 100%;
-                justify-content: space-between;
-            }
-        }
-    </style>
-</head>
-<body>
-
-    <!-- SIDEBAR OVERLAY & MENU (GAMBAR 2) -->
-    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
-    <aside class="sidebar" id="sidebar">
-        <div class="avatar-circle">
-            <!-- Placeholder foto profil abu-abu sesuai desain -->
-        </div>
-        <div class="sidebar-name">Nama admin lapangan</div>
-        <button class="btn-logout" onclick="alert('Anda telah keluar dari sistem.')">Keluar</button>
-    </aside>
-
-    <!-- NAVBAR -->
-    <header class="navbar">
-        <div class="nav-left">
-            <button class="hamburger-btn" onclick="toggleSidebar()" title="Buka Menu">
-                <span></span>
-                <span></span>
-                <span></span>
-            </button>
-            <div class="welcome-text">
-                <h2>Selamat datang kembali</h2>
-                <p>Kelola status meja & antrean pelanggan</p>
-            </div>
-        </div>
-
-        <div class="nav-center">
-            <div class="search-box">
-                <span>🔍</span>
-                <input type="text" id="searchInput" placeholder="Cari nomor meja..." onkeyup="filterTables()">
-            </div>
-        </div>
-
-        <div class="brand-logo">
-            <span class="meja">MEJA</span><span class="pass">PASS</span>
-        </div>
     </header>
 
     <!-- KONTEN UTAMA -->
-    <main class="container">
+    <main class="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
+      <!-- RINGKASAN CEPAT -->
+      <section class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-2xs">
+          <div class="text-[11px] font-extrabold uppercase text-slate-400">Meja Aktif / ON</div>
+          <div id="stat-on" class="text-2xl font-black text-emerald-600 mt-1">0</div>
+        </div>
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-2xs">
+          <div class="text-[11px] font-extrabold uppercase text-slate-400">Meja Nonaktif / OFF</div>
+          <div id="stat-off" class="text-2xl font-black text-rose-600 mt-1">0</div>
+        </div>
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-2xs">
+          <div class="text-[11px] font-extrabold uppercase text-slate-400">Sedang Terisi</div>
+          <div id="stat-occupied" class="text-2xl font-black text-amber-600 mt-1">0</div>
+        </div>
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-2xs">
+          <div class="text-[11px] font-extrabold uppercase text-slate-400">Waiting List</div>
+          <div id="stat-waitlist" class="text-2xl font-black text-slate-900 mt-1">0</div>
+        </div>
+      </section>
 
-        <!-- CARD 1: KONTROL STATUS MEJA 01 - 30 -->
-        <section class="card">
-            <div class="card-header">
-                <div class="card-title">
-                    <h3>Kontrol Status Meja 01 - 30</h3>
-                    <p>Klik nomor meja untuk mengubah status (otomatis update layar parkiran)</p>
-                </div>
-                <div class="legend">
-                    <div class="legend-item"><span class="dot kosong"></span> kosong</div>
-                    <div class="legend-item"><span class="dot terisi"></span> terisi</div>
-                    <div class="legend-item"><span class="dot nonaktif"></span> nonaktif</div>
-                </div>
-            </div>
+      <!-- KARTU GRID STATUS MEJA 01 - 30 -->
+      <section class="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-2xs space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h1 class="text-base sm:text-lg font-black text-slate-900">Grid Status Meja 01 – 30</h1>
+            <p class="text-xs text-slate-500 font-medium mt-0.5">
+              Klik tombol ON / OFF untuk menyalakan atau mematikan meja, atau klik kartu untuk ubah Terisi / Kosong.
+            </p>
+            <div id="status-feedback" class="text-xs font-extrabold text-emerald-600 mt-1 min-h-4"></div>
+          </div>
 
-            <div class="tables-grid" id="tablesGrid">
-                <!-- Grid meja M01 - M30 akan digenerate otomatis via JS -->
-            </div>
-        </section>
+          <div class="flex flex-wrap items-center gap-4 text-[11px] font-bold text-slate-600">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-xs bg-emerald-400 inline-block"></span>
+              Kosong (ON)
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-xs bg-amber-400 inline-block"></span>
+              Terisi
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-xs bg-rose-400 inline-block"></span>
+              Nonaktif (OFF)
+            </span>
+          </div>
+        </div>
 
-        <!-- CARD 2: ANTREAN TUNGGU & ARAHAN MEJA -->
-        <section class="card">
-            <span class="waiting-tag">waiting list</span>
-            <h3 style="font-size: 16px; font-weight: 700; margin-top: 2px;">Antrean Tunggu & Arahan Meja</h3>
+        <div id="tables-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5">
+          <div class="col-span-full text-center py-8 text-xs font-bold text-slate-400">
+            Memuat data meja...
+          </div>
+        </div>
+      </section>
 
-            <div class="queue-form-box">
-                <h4>Catat Pelanggan Menunggu Meja</h4>
-                <div class="input-row">
-                    <input type="text" id="custName" placeholder="Nama Pelanggan">
-                    <input type="number" id="custPax" value="2" min="1" max="20">
-                </div>
-                <button class="btn-add-queue" onclick="addQueue()">+ Masukkan Ke Daftar Tunggu</button>
-            </div>
+      <!-- PENDATAAN WAITING LIST -->
+      <section class="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-2xs space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+          <div>
+            <h2 class="text-base sm:text-lg font-black text-slate-900">Pendataan Waiting List</h2>
+            <p class="text-xs text-slate-500 font-medium mt-0.5">
+              Catat tamu yang menunggu meja kosong lalu tempatkan ke meja aktif.
+            </p>
+          </div>
+          <span id="wl-count-badge" class="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-xs font-black">
+            0 Antrean
+          </span>
+        </div>
 
-            <div class="queue-list-header">
-                <span>Daftar Menunggu Giliran</span>
-                <span id="queueCount">2 Antrean</span>
-            </div>
+        <form id="waitlist-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3 bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4">
+          <div class="sm:col-span-4">
+            <label for="wl-name" class="block text-[11px] font-extrabold text-slate-600 mb-1">Nama Tamu *</label>
+            <input id="wl-name" type="text" required placeholder="Contoh: Raka"
+              class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold focus:outline-none focus:border-[#E60000]" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="wl-pax" class="block text-[11px] font-extrabold text-slate-600 mb-1">Jumlah Orang *</label>
+            <input id="wl-pax" type="number" min="1" value="2" required
+              class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold focus:outline-none focus:border-[#E60000]" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="wl-wa" class="block text-[11px] font-extrabold text-slate-600 mb-1">No. WhatsApp</label>
+            <input id="wl-wa" type="text" placeholder="0812xxxxxxxx"
+              class="w-full px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold focus:outline-none focus:border-[#E60000]" />
+          </div>
+          <div class="sm:col-span-3 flex items-end">
+            <button type="submit"
+              class="w-full py-2.5 px-4 rounded-xl bg-[#E60000] hover:bg-[#820000] text-white text-xs font-black transition">
+              + Tambah Antrean
+            </button>
+          </div>
+        </form>
 
-            <div class="queue-list" id="queueList">
-                <!-- Daftar antrean akan dirender via JS -->
-            </div>
-        </section>
-
+        <div id="waitlist-list" class="space-y-2.5">
+          <div class="text-center py-6 text-xs font-bold text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+            Memuat antrean waiting list...
+          </div>
+        </div>
+      </section>
     </main>
+  </div>
 
-    <!-- AKSEN GELOMBANG MERAH DI BAGIAN BAWAH -->
-    <svg class="bottom-wave" viewBox="0 0 1440 120" preserveAspectRatio="none">
-        <path fill="#e60000" d="M0,30 C320,120 1120,0 1440,80 L1440,120 L0,120 Z"></path>
-    </svg>
+  <!-- FOOTER MERAH BAWAH -->
+  <footer class="bg-[#820000] text-white px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-2 text-xs font-bold mt-8">
+    <div class="flex items-center gap-2">
+      <span class="font-tiro-brand text-sm tracking-wide">MEJA<span class="text-amber-300">PASS</span></span>
+      <span class="text-white/60">•</span>
+      <span class="text-white/90">Dashboard Admin Lapangan</span>
+    </div>
+    <span class="text-white/90">Cloud Turso Terhubung</span>
+  </footer>
+</div>
+{% endblock %}
 
-    <script>
-        // Data awal 30 meja (disesuaikan dengan warna di screenshot Figma)
-        const tablesData = Array.from({ length: 30 }, (_, i) => {
-            const num = String(i + 1).padStart(2, '0');
-            let status = 'kosong';
-            if (i + 1 === 4 || i + 1 === 30) status = 'terisi';
-            if (i + 1 === 7 || i + 1 === 12) status = 'nonaktif';
-            return { id: i + 1, code: `M${num}`, status: status };
-        });
+{% block scripts %}
+<script>
+  let tablesData = [];
+  let waitlistData = [];
+  const pendingTableRequests = new Set();
 
-        // Data awal antrean
-        let queuesData = [
-            { id: 1, code: '#1-cempa', pax: 2 },
-            { id: 2, code: '#2-budi', pax: 4 }
-        ];
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
-        // Toggle Sidebar Menu
-        function toggleSidebar() {
-            document.getElementById('sidebar').classList.toggle('active');
-            document.getElementById('sidebarOverlay').classList.toggle('active');
+  function showFeedback(msg, isError = false) {
+    const el = document.getElementById("status-feedback");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = isError
+      ? "text-xs font-extrabold text-rose-600 mt-1 min-h-4"
+      : "text-xs font-extrabold text-emerald-600 mt-1 min-h-4";
+  }
+
+  function updateStats() {
+    const offCount = tablesData.filter(t => t.status === "inactive").length;
+    const occupiedCount = tablesData.filter(t => t.status === "occupied").length;
+    const onCount = tablesData.length - offCount;
+
+    const onEl = document.getElementById("stat-on");
+    const offEl = document.getElementById("stat-off");
+    const occEl = document.getElementById("stat-occupied");
+    const wlEl = document.getElementById("stat-waitlist");
+
+    if (onEl) onEl.textContent = String(onCount);
+    if (offEl) offEl.textContent = String(offCount);
+    if (occEl) occEl.textContent = String(occupiedCount);
+    if (wlEl) wlEl.textContent = String(waitlistData.length);
+  }
+
+  async function loadTables() {
+    const res = await fetch("/api/tables");
+    if (!res.ok) {
+      showFeedback("Gagal memuat data meja.", true);
+      return;
+    }
+    const data = await res.json();
+    tablesData = data.tables || [];
+    renderTables();
+    updateStats();
+  }
+
+  async function loadWaitlist() {
+    const res = await fetch("/api/waitlist");
+    if (!res.ok) {
+      showFeedback("Gagal memuat antrean waiting list.", true);
+      return;
+    }
+    const data = await res.json();
+    waitlistData = data.waitlist || [];
+    renderWaitlist();
+    updateStats();
+  }
+
+  function renderTables() {
+    const grid = document.getElementById("tables-grid");
+    if (!grid) return;
+
+    if (!tablesData.length) {
+      grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs font-bold text-slate-400">Belum ada data meja.</div>`;
+      return;
+    }
+
+    grid.innerHTML = tablesData.map(t => {
+      const isOff = t.status === "inactive";
+      const isOccupied = t.status === "occupied";
+      const isBusy = pendingTableRequests.has(t.table_number);
+
+      const cardStyle = isOff
+        ? "border-rose-200 bg-rose-50/50 hover:border-rose-300"
+        : (isOccupied
+            ? "border-amber-200 bg-amber-50/40 hover:border-amber-300"
+            : "border-emerald-200 bg-emerald-50/40 hover:border-emerald-300");
+
+      const statusText = isOff ? "Nonaktif" : (isOccupied ? "Terisi" : "Kosong");
+      const statusColor = isOff
+        ? "text-rose-600"
+        : (isOccupied ? "text-amber-600" : "text-emerald-600");
+
+      const nextStatus = isOff ? "empty" : "inactive";
+      const toggleLabel = isOff ? "ON" : "OFF";
+      const toggleClass = isOff
+        ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+        : "bg-white hover:bg-slate-100 text-slate-700 border border-slate-200";
+
+      return `
+        <div class="border rounded-2xl p-4 flex flex-col justify-between gap-3 transition ${cardStyle} ${isBusy ? 'opacity-80' : ''}">
+          <div onclick="setTableStatus(${t.table_number}, '${isOccupied ? "empty" : "occupied"}')" class="cursor-pointer">
+            <div class="text-sm font-black text-slate-900">Meja ${String(t.table_number).padStart(2, "0")}</div>
+            <div class="text-xs font-bold mt-0.5 ${statusColor}">${statusText}</div>
+          </div>
+
+          <div class="flex items-center justify-between gap-1.5 pt-1">
+            <button type="button" onclick="setTableStatus(${t.table_number}, '${nextStatus}')"
+              class="px-2.5 py-1 rounded-lg text-[10px] font-black transition ${toggleClass}">
+              ${toggleLabel}
+            </button>
+            <button type="button" onclick="setTableStatus(${t.table_number}, '${isOccupied ? "empty" : "occupied"}')"
+              class="text-[11px] font-extrabold text-slate-500 hover:text-slate-900">
+              ${isOccupied ? "Kosongkan" : "Isi"}
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function setTableStatus(tableNo, newStatus) {
+    const idx = tablesData.findIndex(t => Number(t.table_number) === Number(tableNo));
+    if (idx === -1) return;
+
+    const prevStatus = tablesData[idx].status;
+    tablesData[idx].status = newStatus;
+    pendingTableRequests.add(tableNo);
+    renderTables();
+    updateStats();
+
+    try {
+      const res = await fetch(`/api/tables/${tableNo}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: newStatus })
+      });
+      if (!res.ok) {
+        tablesData[idx].status = prevStatus;
+        showFeedback(`Gagal mengubah Meja ${String(tableNo).padStart(2, "0")}.`, true);
+      } else {
+        const out = await res.json();
+        if (out.table) tablesData[idx] = out.table;
+        showFeedback(`Meja ${String(tableNo).padStart(2, "0")} → ${newStatus === "inactive" ? "OFF" : (newStatus === "occupied" ? "Terisi" : "ON (Kosong)")}.`);
+      }
+    } catch (_) {
+      tablesData[idx].status = prevStatus;
+      showFeedback("Koneksi terganggu saat memperbarui status meja.", true);
+    } finally {
+      pendingTableRequests.delete(tableNo);
+      renderTables();
+      updateStats();
+    }
+  }
+
+  async function setAllTablesStatus(targetStatus, feedbackLabel) {
+    if (!tablesData.length) return;
+
+    const snapshot = tablesData.map(t => ({ ...t }));
+    tablesData = tablesData.map(t => ({ ...t, status: targetStatus }));
+    renderTables();
+    updateStats();
+
+    try {
+      if (targetStatus === "empty") {
+        const res = await fetch("/api/tables/reset", { method: "POST" });
+        if (!res.ok) throw new Error("Reset failed");
+        const out = await res.json();
+        if (Array.isArray(out.tables)) {
+          tablesData = out.tables;
+          renderTables();
+          updateStats();
         }
-
-        // Render Grid Meja
-        function renderTables(filterText = '') {
-            const grid = document.getElementById('tablesGrid');
-            grid.innerHTML = '';
-
-            tablesData
-                .filter(t => t.code.toLowerCase().includes(filterText.toLowerCase()))
-                .forEach(table => {
-                    const div = document.createElement('div');
-                    div.className = `table-btn ${table.status}`;
-                    div.onclick = () => cycleTableStatus(table.id);
-                    div.innerHTML = `
-                        <span class="table-num">${table.code}</span>
-                        <span class="table-status">${table.status}</span>
-                    `;
-                    grid.appendChild(div);
-                });
-
-            renderQueues();
+      } else {
+        const results = await Promise.all(
+          snapshot.map(t =>
+            fetch(`/api/tables/${t.table_number}/status`, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ status: targetStatus })
+            })
+          )
+        );
+        if (results.some(r => !r.ok)) {
+          await loadTables();
+          showFeedback("Sebagian meja gagal diperbarui, data disinkronkan ulang.", true);
+          return;
         }
+      }
+      showFeedback(feedbackLabel);
+    } catch (_) {
+      tablesData = snapshot;
+      renderTables();
+      updateStats();
+      showFeedback("Gagal memperbarui semua meja.", true);
+    }
+  }
 
-        // Ubah status meja saat diklik (kosong -> terisi -> nonaktif -> kosong)
-        function cycleTableStatus(id) {
-            const table = tablesData.find(t => t.id === id);
-            if (!table) return;
+  document.getElementById("btn-empty-all")?.addEventListener("click", () => {
+    setAllTablesStatus("empty", "Semua meja berhasil dikosongkan.");
+  });
 
-            if (table.status === 'kosong') table.status = 'terisi';
-            else if (table.status === 'terisi') table.status = 'nonaktif';
-            else table.status = 'kosong';
+  document.getElementById("btn-red-all")?.addEventListener("click", () => {
+    setAllTablesStatus("inactive", "Semua meja berhasil dimatikan / dimerahkan.");
+  });
 
-            renderTables(document.getElementById('searchInput').value);
-        }
+  function renderWaitlist() {
+    const container = document.getElementById("waitlist-list");
+    const badge = document.getElementById("wl-count-badge");
+    if (badge) badge.textContent = `${waitlistData.length} Antrean`;
+    if (!container) return;
 
-        // Pencarian Meja
-        function filterTables() {
-            const val = document.getElementById('searchInput').value;
-            renderTables(val);
-        }
+    if (!waitlistData.length) {
+      container.innerHTML = `<div class="text-center py-6 text-xs font-bold text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">Belum ada antrean waiting list.</div>`;
+      return;
+    }
 
-        // Cari meja kosong pertama untuk tombol "Arahkan ke Mxx"
-        function getNextAvailableTable() {
-            return tablesData.find(t => t.status === 'kosong');
-        }
+    container.innerHTML = waitlistData.map(item => `
+      <div class="border border-slate-200/90 rounded-2xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
+        <div>
+          <div class="text-sm font-black text-slate-900">${escapeHtml(item.customer_name)}</div>
+          <div class="text-xs font-semibold text-slate-500">
+            ${Number(item.pax || 1)} orang${item.customer_wa ? ` • ${escapeHtml(item.customer_wa)}` : ""}
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" onclick="assignWaitlist(${item.id})"
+            class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold transition">
+            Tempatkan Meja
+          </button>
+          <button type="button" onclick="cancelWaitlist(${item.id})"
+            class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-700 text-xs font-extrabold transition">
+            Batal
+          </button>
+        </div>
+      </div>
+    `).join("");
+  }
 
-        // Render Daftar Antrean
-        function renderQueues() {
-            const list = document.getElementById('queueList');
-            const countLabel = document.getElementById('queueCount');
-            list.innerHTML = '';
-            countLabel.textContent = `${queuesData.length} Antrean`;
+  document.getElementById("waitlist-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const nameEl = document.getElementById("wl-name");
+    const paxEl = document.getElementById("wl-pax");
+    const waEl = document.getElementById("wl-wa");
 
-            const emptyTables = tablesData.filter(t => t.status === 'kosong');
+    const customer_name = (nameEl.value || "").trim();
+    const pax = Number(paxEl.value || 1);
+    const customer_wa = (waEl.value || "").trim();
+    if (!customer_name || pax <= 0) return;
 
-            queuesData.forEach((q, idx) => {
-                const suggestedTable = emptyTables[idx] || emptyTables[0];
-                const btnLabel = suggestedTable ? `Arahkan ke ${suggestedTable.code}` : 'Meja Penuh';
+    const res = await fetch("/api/waitlist", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ customer_name, pax, customer_wa })
+    });
+    if (res.ok) {
+      nameEl.value = "";
+      paxEl.value = "2";
+      waEl.value = "";
+      showFeedback(`Tamu "${customer_name}" masuk ke waiting list.`);
+      await loadWaitlist();
+    } else {
+      showFeedback("Gagal menambah waiting list.", true);
+    }
+  });
 
-                const item = document.createElement('div');
-                item.className = 'queue-item';
-                item.innerHTML = `
-                    <div class="queue-info">
-                        <h5>${q.code}</h5>
-                        <span>Menunggu ${q.pax} orang</span>
-                    </div>
-                    <div class="queue-actions">
-                        <button class="btn-assign" onclick="assignTable(${q.id}, ${suggestedTable ? suggestedTable.id : 'null'})">
-                            ${btnLabel}
-                        </button>
-                        <button class="btn-remove" onclick="removeQueue(${q.id})" title="Hapus Antrean">✕</button>
-                    </div>
-                `;
-                list.appendChild(item);
-            });
-        }
+  async function assignWaitlist(wlId) {
+    const res = await fetch(`/api/waitlist/${wlId}/assign`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({})
+    });
+    if (res.ok) {
+      const out = await res.json();
+      showFeedback(`Tamu ditempatkan ke Meja ${String(out.assigned_table).padStart(2, "0")}.`);
+      await Promise.all([loadTables(), loadWaitlist()]);
+    } else {
+      showFeedback("Gagal menempatkan tamu ke meja.", true);
+    }
+  }
 
-        // Tambah Pelanggan ke Daftar Tunggu
-        function addQueue() {
-            const nameInput = document.getElementById('custName');
-            const paxInput = document.getElementById('custPax');
-            const name = nameInput.value.trim();
-            const pax = parseInt(paxInput.value) || 1;
+  async function cancelWaitlist(wlId) {
+    const res = await fetch(`/api/waitlist/${wlId}/cancel`, { method: "POST" });
+    if (res.ok) {
+      showFeedback("Antrean waiting list dibatalkan.");
+      await loadWaitlist();
+    } else {
+      showFeedback("Gagal membatalkan antrean.", true);
+    }
+  }
 
-            if (!name) {
-                alert('Silakan masukkan nama pelanggan terlebih dahulu.');
-                return;
-            }
+  document.getElementById("btn-refresh-all")?.addEventListener("click", async () => {
+    await Promise.all([loadTables(), loadWaitlist()]);
+    showFeedback("Data meja & waiting list diperbarui.");
+  });
 
-            const nextNum = queuesData.length + 1;
-            queuesData.push({
-                id: Date.now(),
-                code: `#${nextNum}-${name.toLowerCase()}`,
-                pax: pax
-            });
-
-            nameInput.value = '';
-            paxInput.value = 2;
-            renderQueues();
-        }
-
-        // Arahkan Pelanggan ke Meja & Ubah Status Meja Jadi Terisi
-        function assignTable(queueId, tableId) {
-            if (!tableId) {
-                alert('Saat ini semua meja sedang terisi atau nonaktif.');
-                return;
-            }
-            const table = tablesData.find(t => t.id === tableId);
-            if (table) {
-                table.status = 'terisi';
-            }
-            queuesData = queuesData.filter(q => q.id !== queueId);
-            renderTables(document.getElementById('searchInput').value);
-        }
-
-        // Hapus Antrean
-        function removeQueue(queueId) {
-            queuesData = queuesData.filter(q => q.id !== queueId);
-            renderQueues();
-        }
-
-        // Inisialisasi awal
-        renderTables();
-    </script>
-</body>
-</html>
->>>>>>> 54cb64b1ff657a67d1f6ac7023b54b70930738fc
+  Promise.all([loadTables(), loadWaitlist()]);
+</script>
+{% endblock %}

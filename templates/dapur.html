@@ -1,0 +1,370 @@
+{% extends "base.html" %}
+{% block title %}MEJAPASS — Dapur{% endblock %}
+
+{% if staff and staff.role == 'owner' %}
+<div class="inline-flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-xl p-1">
+  <a href="/lapangan"
+    class="px-3 py-1.5 rounded-lg bg-white hover:bg-[#820000] hover:text-white text-slate-800 text-xs font-extrabold transition shadow-2xs">
+    Panel Lapangan
+  </a>
+  <a href="/dapur"
+    class="px-3 py-1.5 rounded-lg bg-white hover:bg-[#E60000] hover:text-white text-slate-800 text-xs font-extrabold transition shadow-2xs">
+    Display Dapur
+  </a>
+</div>
+{% endif %}
+
+{% block content %}
+<style>
+  .font-tiro-brand {
+    font-family: "Tiro Gurmukhi", serif;
+  }
+</style>
+
+<div class="min-h-screen bg-[#f6f7f9] flex flex-col justify-between">
+  <div>
+    <!-- HEADER -->
+    <header class="bg-white border-b border-slate-200 px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3 sticky top-0 z-20">
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#E60000] text-white flex items-center justify-center font-tiro-brand text-xl shadow-xs">
+          M
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-tiro-brand text-xl sm:text-2xl tracking-wide text-slate-900 leading-none">
+              MEJA<span class="text-[#E60000]">PASS</span>
+            </span>
+            <span class="px-2 py-0.5 rounded bg-[#1e1b18] text-white text-[10px] font-black uppercase tracking-wider">
+              Dapur
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-extrabold">
+              ● Cloud Turso Aktif
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 font-semibold mt-0.5">
+            MEJAPASS Cafe &amp; Eatery • {{ staff.display_name if staff else 'Staf Dapur' }} ({{ staff.email if staff else '' }})
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-refresh-orders" type="button"
+          class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-extrabold transition">
+          Refresh Pesanan
+        </button>
+        <a href="/admin"
+          class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-extrabold transition">
+          Dashboard Kasir
+        </a>
+        <a href="/lapangan"
+          class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-extrabold transition">
+          Admin Lapangan
+        </a>
+        <a href="/admin/logout"
+          class="px-4 py-2 rounded-xl bg-[#111827] hover:bg-[#E60000] text-white text-xs font-black transition">
+          Logout
+        </a>
+      </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-8 py-6 space-y-6">
+      <!-- RINGKASAN ANTREAN DAPUR -->
+      <section class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-2xs">
+          <div class="text-[11px] font-extrabold uppercase text-slate-400">Menunggu (Queued)</div>
+          <div id="stat-queued" class="text-2xl font-black text-amber-600 mt-1">0</div>
+        </div>
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-2xs">
+          <div class="text-[11px] font-extrabold uppercase text-slate-400">Sedang Dimasak</div>
+          <div id="stat-cooking" class="text-2xl font-black text-[#E60000] mt-1">0</div>
+        </div>
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-2xs">
+          <div class="text-[11px] font-extrabold uppercase text-slate-400">Selesai (Done)</div>
+          <div id="stat-done" class="text-2xl font-black text-emerald-600 mt-1">0</div>
+        </div>
+        <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-2xs">
+          <div class="text-[11px] font-extrabold uppercase text-slate-400">Total Pesanan Paid</div>
+          <div id="stat-total" class="text-2xl font-black text-slate-900 mt-1">0</div>
+        </div>
+      </section>
+
+      <!-- FILTER & DAFTAR TIKET PESANAN -->
+      <section class="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-2xs space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h1 class="text-base sm:text-lg font-black text-slate-900">Antrean Tiket Dapur</h1>
+            <p class="text-xs text-slate-500 font-medium mt-0.5">
+              Pesanan berstatus lunas (paid) muncul di sini untuk diproses ke tahap masak dan selesai.
+            </p>
+            <div id="kitchen-feedback" class="text-xs font-extrabold text-emerald-600 mt-1 min-h-4"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 bg-slate-100 p-1 rounded-2xl">
+            <button type="button" data-filter="active"
+              class="kitchen-tab px-3 py-1.5 rounded-xl bg-white text-slate-900 shadow-2xs text-xs font-black transition">
+              Aktif
+            </button>
+            <button type="button" data-filter="queued"
+              class="kitchen-tab px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-extrabold transition">
+              Antre
+            </button>
+            <button type="button" data-filter="cooking"
+              class="kitchen-tab px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-extrabold transition">
+              Dimasak
+            </button>
+            <button type="button" data-filter="done"
+              class="kitchen-tab px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-extrabold transition">
+              Selesai
+            </button>
+            <button type="button" data-filter="all"
+              class="kitchen-tab px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-extrabold transition">
+              Semua
+            </button>
+          </div>
+        </div>
+
+        <div id="kitchen-orders-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="col-span-full text-center py-10 text-xs font-bold text-slate-400">
+            Memuat tiket pesanan dapur...
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- FOOTER MERAH BAWAH -->
+  <footer class="bg-[#820000] text-white px-4 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-2 text-xs font-bold mt-8">
+    <div class="flex items-center gap-2">
+      <span class="font-tiro-brand text-sm tracking-wide">MEJA<span class="text-amber-300">PASS</span></span>
+      <span class="text-white/60">•</span>
+      <span class="text-white/90">Display Dapur</span>
+    </div>
+    <span class="text-white/90">Cloud Turso Terhubung</span>
+  </footer>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  let kitchenOrders = [];
+  let activeFilter = "active";
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function showFeedback(msg, isError = false) {
+    const el = document.getElementById("kitchen-feedback");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = isError
+      ? "text-xs font-extrabold text-rose-600 mt-1 min-h-4"
+      : "text-xs font-extrabold text-emerald-600 mt-1 min-h-4";
+  }
+
+  function updateStats() {
+    const queued = kitchenOrders.filter(o => o.kitchen_status === "queued").length;
+    const cooking = kitchenOrders.filter(o => o.kitchen_status === "cooking").length;
+    const done = kitchenOrders.filter(o => o.kitchen_status === "done").length;
+
+    document.getElementById("stat-queued").textContent = String(queued);
+    document.getElementById("stat-cooking").textContent = String(cooking);
+    document.getElementById("stat-done").textContent = String(done);
+    document.getElementById("stat-total").textContent = String(kitchenOrders.length);
+  }
+
+  async function loadKitchenOrders(silent = false) {
+    const res = await fetch("/api/orders?kitchen=1");
+    if (!res.ok) {
+      if (!silent) showFeedback("Gagal memuat pesanan dapur.", true);
+      return;
+    }
+    const data = await res.json();
+    kitchenOrders = data.orders || [];
+    updateStats();
+    renderKitchenOrders();
+  }
+
+  function getStatusMeta(status) {
+    if (status === "cooking") {
+      return {
+        label: "Sedang Dimasak",
+        badgeClass: "bg-red-50 text-[#E60000] border border-red-200",
+        cardBorder: "border-red-200"
+      };
+    }
+    if (status === "done") {
+      return {
+        label: "Selesai",
+        badgeClass: "bg-emerald-50 text-emerald-700 border border-emerald-200",
+        cardBorder: "border-emerald-200/80"
+      };
+    }
+    return {
+      label: "Menunggu",
+      badgeClass: "bg-amber-50 text-amber-800 border border-amber-200",
+      cardBorder: "border-amber-200/90"
+    };
+  }
+
+  function renderKitchenOrders() {
+    const grid = document.getElementById("kitchen-orders-grid");
+    if (!grid) return;
+
+    const filtered = kitchenOrders.filter(o => {
+      if (activeFilter === "active") return o.kitchen_status !== "done";
+      if (activeFilter === "all") return true;
+      return o.kitchen_status === activeFilter;
+    });
+
+    if (!filtered.length) {
+      grid.innerHTML = `
+        <div class="col-span-full text-center py-10 text-xs font-bold text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+          Tidak ada tiket pesanan untuk filter ini.
+        </div>
+      `;
+      return;
+    }
+
+    grid.innerHTML = filtered.map(order => {
+      const st = order.kitchen_status || "queued";
+      const meta = getStatusMeta(st);
+      const tableLabel = order.table_number
+        ? `Meja ${String(order.table_number).padStart(2, "0")}`
+        : (order.order_type === "take_away" ? "Take Away" : "Kasir");
+
+      const itemsHtml = (order.items || []).map(it => `
+        <li class="py-2 border-b border-slate-100 last:border-b-0 flex items-start justify-between gap-2">
+          <div>
+            <div class="text-xs sm:text-sm font-extrabold text-slate-900">
+              ${Number(it.qty || 1)}x ${escapeHtml(it.item_name)}
+              ${Number(it.is_addon) === 1 ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-black">ADD-ON</span>` : ""}
+            </div>
+            ${it.note ? `<div class="text-[11px] font-semibold text-[#E60000] mt-0.5">Catatan: ${escapeHtml(it.note)}</div>` : ""}
+          </div>
+        </li>
+      `).join("");
+
+      let actionButtons = "";
+      if (st === "queued") {
+        actionButtons = `
+          <button type="button" onclick="setKitchenStatus(${order.id}, 'cooking')"
+            class="flex-1 py-2 px-3 rounded-xl bg-[#E60000] hover:bg-[#820000] text-white text-xs font-black transition">
+            Mulai Masak
+          </button>
+          <button type="button" onclick="setKitchenStatus(${order.id}, 'done')"
+            class="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition">
+            Selesai
+          </button>
+        `;
+      } else if (st === "cooking") {
+        actionButtons = `
+          <button type="button" onclick="setKitchenStatus(${order.id}, 'done')"
+            class="flex-1 py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black transition">
+            Tandai Selesai
+          </button>
+          <button type="button" onclick="setKitchenStatus(${order.id}, 'queued')"
+            class="py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold transition">
+            Antre
+          </button>
+        `;
+      } else {
+        actionButtons = `
+          <button type="button" onclick="setKitchenStatus(${order.id}, 'cooking')"
+            class="flex-1 py-2 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold transition">
+            Masak Ulang
+          </button>
+        `;
+      }
+
+      return `
+        <article class="border-2 ${meta.cardBorder} bg-white rounded-2xl p-4 flex flex-col justify-between gap-4 shadow-2xs">
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-black text-slate-900">${escapeHtml(tableLabel)}</span>
+                  <span class="text-[11px] font-bold text-slate-400">${escapeHtml(order.invoice_code || "")}</span>
+                </div>
+                <div class="text-xs font-semibold text-slate-600 mt-0.5">
+                  Pelanggan: <span class="font-extrabold text-slate-800">${escapeHtml(order.customer_name || "-")}</span>
+                </div>
+              </div>
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-black ${meta.badgeClass}">
+                ${meta.label}
+              </span>
+            </div>
+
+            <ul class="bg-slate-50/80 border border-slate-100 rounded-xl px-3 py-1">
+              ${itemsHtml || `<li class="py-2 text-xs text-slate-400 font-semibold">Tidak ada detail item.</li>`}
+            </ul>
+          </div>
+
+          <div class="flex items-center gap-2 pt-1">
+            ${actionButtons}
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  async function setKitchenStatus(orderId, nextStatus) {
+    const idx = kitchenOrders.findIndex(o => Number(o.id) === Number(orderId));
+    if (idx === -1) return;
+
+    const prevStatus = kitchenOrders[idx].kitchen_status;
+    kitchenOrders[idx].kitchen_status = nextStatus;
+    updateStats();
+    renderKitchenOrders();
+
+    try {
+      const res = await fetch(`/api/orders/${orderId}/kitchen-status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kitchen_status: nextStatus })
+      });
+      if (!res.ok) {
+        kitchenOrders[idx].kitchen_status = prevStatus;
+        updateStats();
+        renderKitchenOrders();
+        showFeedback("Gagal memperbarui status dapur.", true);
+        return;
+      }
+      const out = await res.json();
+      if (out.order) kitchenOrders[idx] = out.order;
+      updateStats();
+      renderKitchenOrders();
+      showFeedback(`Tiket ${out.order?.invoice_code || "#" + orderId} diperbarui ke "${nextStatus}".`);
+    } catch (_) {
+      kitchenOrders[idx].kitchen_status = prevStatus;
+      updateStats();
+      renderKitchenOrders();
+      showFeedback("Koneksi terganggu saat memperbarui status dapur.", true);
+    }
+  }
+
+  document.querySelectorAll(".kitchen-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeFilter = btn.getAttribute("data-filter") || "active";
+      document.querySelectorAll(".kitchen-tab").forEach(b => {
+        b.className = "kitchen-tab px-3 py-1.5 rounded-xl text-slate-600 hover:text-slate-900 text-xs font-extrabold transition";
+      });
+      btn.className = "kitchen-tab px-3 py-1.5 rounded-xl bg-white text-slate-900 shadow-2xs text-xs font-black transition";
+      renderKitchenOrders();
+    });
+  });
+
+  document.getElementById("btn-refresh-orders")?.addEventListener("click", async () => {
+    await loadKitchenOrders();
+    showFeedback("Antrean dapur diperbarui.");
+  });
+
+  loadKitchenOrders();
+  setInterval(() => loadKitchenOrders(true), 8000);
+</script>
+{% endblock %}
