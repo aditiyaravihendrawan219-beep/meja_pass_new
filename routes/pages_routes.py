@@ -70,7 +70,6 @@ def login_required(allowed_roles=None):
                 role_hint = allowed_roles[0] if allowed_roles else "kasir"
                 return redirect(url_for("pages.admin_login_page", role=role_hint))
 
-            # Segarkan role dari database agar perubahan hak akses langsung berlaku
             db = get_db()
             try:
                 _ensure_system_tables(db)
@@ -98,7 +97,7 @@ def login_required(allowed_roles=None):
             session["staff"] = staff
 
             if allowed_roles and effective_role not in allowed_roles:
-                flash("Anda tidak memiliki hak akses ke halaman tersebut.", "error")
+                flash("Anda tidak memiliki akses ke halaman tersebut.", "error")
                 return redirect(ROLE_REDIRECT.get(effective_role, "/admin/login"))
             return f(*args, **kwargs)
         return wrapper
@@ -117,12 +116,12 @@ def meja_page(table_no):
 
 @pages_bp.route("/admin/login", methods=["GET", "POST"])
 def admin_login_page():
-    role = (request.values.get("role") or "kasir").strip().lower()
-    if role not in ROLE_REDIRECT:
-        role = "kasir"
+    requested_role = (request.values.get("role") or "kasir").strip().lower()
+    if requested_role not in ROLE_REDIRECT:
+        requested_role = "kasir"
 
     if request.method == "GET":
-        return render_template("admin_login.html", role=role, mode="login")
+        return render_template("admin_login.html", role=requested_role, mode="login")
 
     email = (request.form.get("email") or "").strip().lower()
     password = request.form.get("password") or ""
@@ -132,7 +131,7 @@ def admin_login_page():
             "admin_login.html",
             error="Email staf wajib menggunakan @gmail.com.",
             email=email,
-            role=role,
+            role=requested_role,
             mode="login",
         )
 
@@ -151,7 +150,7 @@ def admin_login_page():
             "admin_login.html",
             error="Email staf belum terdaftar. Silakan Buat Akun Staf terlebih dahulu.",
             email=email,
-            role=role,
+            role=requested_role,
             mode="login",
         )
 
@@ -161,7 +160,7 @@ def admin_login_page():
             "admin_login.html",
             error="Password salah. Periksa kembali kata sandi Anda.",
             email=email,
-            role=role,
+            role=requested_role,
             mode="login",
         )
 
@@ -169,13 +168,12 @@ def admin_login_page():
     if email in _get_owner_emails() and effective_role not in PRIVILEGED_ROLES:
         effective_role = "owner"
 
-    # Staf operasional hanya boleh login sesuai role aslinya
-    if effective_role not in PRIVILEGED_ROLES and effective_role != role:
+    if effective_role not in PRIVILEGED_ROLES and effective_role != requested_role:
         return render_template(
             "admin_login.html",
-            error=f"Akun ini terdaftar sebagai {effective_role.upper()}, tidak diizinkan masuk ke akses {role.upper()}.",
+            error=f"Email ini terdaftar sebagai {effective_role.upper()}, bukan {requested_role.upper()}.",
             email=email,
-            role=role,
+            role=requested_role,
             mode="login",
         )
 
@@ -187,9 +185,8 @@ def admin_login_page():
         "can_manage_settings": effective_role in PRIVILEGED_ROLES,
     }
 
-    # Owner & Kepala Admin bisa masuk ke halaman sesuai tab yang dipilih
-    if effective_role in PRIVILEGED_ROLES and role in ROLE_REDIRECT:
-        return redirect(ROLE_REDIRECT[role])
+    if effective_role in PRIVILEGED_ROLES and requested_role in ROLE_REDIRECT:
+        return redirect(ROLE_REDIRECT[requested_role])
     return redirect(ROLE_REDIRECT.get(effective_role, "/admin"))
 
 
@@ -266,7 +263,7 @@ def admin_register_page():
         "role": created["role"],
         "can_manage_settings": created["role"] in PRIVILEGED_ROLES,
     }
-    return redirect(ROLE_REDIRECT[role])
+    return redirect(ROLE_REDIRECT.get(requested_role, ROLE_REDIRECT.get(role, "/admin")))
 
 
 @pages_bp.route("/admin/logout")
@@ -421,6 +418,7 @@ def dashboard_lapangan():
 @login_required(["dapur", "kepala_admin", "owner"])
 def dashboard_dapur():
     return render_template("dapur.html", staff=session["staff"])
+
 
 @pages_bp.route("/parkiran", methods=["GET"])
 def parkiran_display_page():

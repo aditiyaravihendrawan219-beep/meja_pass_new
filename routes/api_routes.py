@@ -9,6 +9,15 @@ from db import get_db
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
+VALID_MENU_CATEGORIES = ("Makanan", "Minuman", "Cemilan", "Snack")
+
+
+def _to_db_category(category: str) -> str:
+    clean = (category or "Makanan").strip()
+    if clean.lower() == "cemilan":
+        return "Snack"
+    return clean
+
 
 def normalize_drive_url(url: str) -> str:
     raw = (url or "").strip()
@@ -16,7 +25,8 @@ def normalize_drive_url(url: str) -> str:
         return ""
     match = re.search(r"/file/d/([a-zA-Z0-9_-]+)", raw) or re.search(r"[?&]id=([a-zA-Z0-9_-]+)", raw)
     if match:
-        return f"https://drive.google.com/thumbnail?id={match.group(1)}&sz=w800"
+        file_id = match.group(1)
+        return f"https://lh3.googleusercontent.com/d/{file_id}=w800"
     return raw
 
 
@@ -221,11 +231,16 @@ def list_menus():
             """
         )
         if category and category.lower() != "semua":
-            rows = [r for r in rows if r["category"].lower() == category.lower()]
+            target_cat = category.lower()
+            rows = [
+                r for r in rows
+                if (r["category"] or "").lower() == target_cat
+                or (target_cat == "cemilan" and (r["category"] or "").lower() == "snack")
+            ]
         if only_available:
             rows = [r for r in rows if int(r["is_available"]) == 1]
         if search:
-            rows = [r for r in rows if search in r["name"].lower()]
+            rows = [r for r in rows if search in (r["name"] or "").lower()]
         return jsonify({"menus": rows})
     finally:
         db.close()
@@ -237,20 +252,48 @@ def create_menu():
     data = request.get_json(silent=True) or {}
     name = (data.get("name") or "").strip()
     category = (data.get("category") or "Makanan").strip()
-    price = int(data.get("price") or 0)
-    is_available = 1 if data.get("is_available", True) else 0
+    try:
+        price = int(data.get("price") if data.get("price") is not None else -1)
+    except (TypeError, ValueError):
+        return jsonify({"error": "Harga menu harus berupa angka"}), 400
+
+    raw_avail = data.get("is_available", True)
+    if isinstance(raw_avail, str):
+        is_available = 1 if raw_avail.strip().lower() in ("1", "true", "ya", "yes", "tersedia") else 0
+    else:
+        is_available = 1 if bool(raw_avail) else 0
+
     image_url = normalize_drive_url(data.get("image_url") or "")
 
-    if not name or price < 0 or category not in ("Makanan", "Minuman", "Cemilan"):
-        return jsonify({"error": "Data menu belum lengkap atau tidak valid"}), 400
+    if not name:
+        return jsonify({"error": "Nama menu wajib diisi"}), 400
+    if price < 0:
+        return jsonify({"error": "Harga menu tidak boleh kurang dari 0"}), 400
+    if category not in VALID_MENU_CATEGORIES:
+        return jsonify({"error": f"Kategori menu tidak valid: {category}"}), 400
+
+    db_category = _to_db_category(category)
 
     db = get_db()
     try:
         new_id = db.execute(
-            "INSERT INTO menu_items (name, category, price, is_available, image_url) VALUES (?, ?, ?, ?, ?)",
-            (name, category, price, is_available, image_url),
+            """
+            INSERT INTO menu_items (name, category, price, is_available, image_url, created_at)
+            VALUES (?, ?, ?, ?, ?, datetime('now'))
+            """,
+            (name, db_category, price, is_available, image_url),
         )
-        _sync_primary_menu_image(db, new_id, image_url)
+        rows = db.query("SELECT id FROM menu_items WHERE id = ?", (new_id,)) if new_id else []
+        if not rows:
+            rows = db.query(
+                "SELECT id FROM menu_items WHERE name = ? AND category = ? ORDER BY id DESC LIMIT 1",
+                (name, db_category),
+            )
+        if not rows:
+            return jsonify({"error": "Menu tersimpan namun data baru tidak terbaca kembali dari database"}), 500
+
+        menu_id = rows[0]["id"]
+        _sync_primary_menu_image(db, menu_id, image_url)
         item = db.query(
             """
             SELECT
@@ -266,9 +309,11 @@ def create_menu():
                 ON mi.menu_id = m.id AND mi.is_primary = 1
             WHERE m.id = ?
             """,
-            (new_id,),
+            (menu_id,),
         )[0]
         return jsonify({"menu": item}), 201
+    except Exception as exc:
+        return jsonify({"error": f"Gagal menyimpan menu ke Turso: {exc}"}), 500
     finally:
         db.close()
 
@@ -294,9 +339,14 @@ def update_menu(menu_id: int):
             else (cur["image_url"] or "")
         )
 
+        if not name or price < 0 or category not in VALID_MENU_CATEGORIES:
+            return jsonify({"error": "Data perubahan menu tidak valid"}), 400
+
+        db_category = _to_db_category(category)
+
         db.execute(
             "UPDATE menu_items SET name = ?, category = ?, price = ?, is_available = ?, image_url = ? WHERE id = ?",
-            (name, category, price, is_available, image_url, menu_id),
+            (name, db_category, price, is_available, image_url, menu_id),
         )
         _sync_primary_menu_image(db, menu_id, image_url)
         updated = db.query(
@@ -677,7 +727,7 @@ def auth_login():
             user = rows[0]
             if not check_password_hash(user["password_hash"], password):
                 return jsonify({"error": "Email atau password salah"}), 401
-            role = user["role"]
+            role = (user["role"] or "kasir").strip().lower()
             name = user["display_name"]
         else:
             if not email or not password:
@@ -685,9 +735,13 @@ def auth_login():
             role = selected_role if selected_role in ("kasir", "lapangan") else "kasir"
             name = email.split("@")[0].capitalize()
 
+        target_redirect = "/admin" if role == "kasir" else "/lapangan"
+        if role in ("owner", "kepala_admin") and selected_role in ("lapangan", "dapur"):
+            target_redirect = f"/{selected_role}"
+
         session["admin_email"] = email
         session["admin_name"] = name
         session["admin_role"] = role
-        return jsonify({"email": email, "name": name, "role": role, "redirect": "/admin" if role == "kasir" else "/lapangan"})
+        return jsonify({"email": email, "name": name, "role": role, "redirect": target_redirect})
     finally:
         db.close()
